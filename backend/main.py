@@ -2,13 +2,18 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from database.db import Base, engine
+from routes.customers import router as customer_router
+
+# Create database tables
+Base.metadata.create_all(bind=engine)
+
 app = FastAPI(
     title="FinTrack API",
     description="Smart Finance Management System",
     version="1.0.0"
 )
 
-# Development configuration
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["http://127.0.0.1:5500"],
@@ -16,6 +21,9 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+# Connect customer API
+app.include_router(customer_router)
 
 
 @app.get("/")
