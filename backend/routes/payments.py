@@ -1,9 +1,12 @@
-
+from fastapi.responses import StreamingResponse
+from database.db import Customer
+from services.receipt_generator import generate_receipt
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 from pydantic import BaseModel
 from datetime import date
 from decimal import Decimal
+import uuid
 
 from database.db import Payment, FinanceAccount, get_db
 from services.interest_calculator import calculate_simple_interest
@@ -85,6 +88,12 @@ def create_payment(
             detail="Payment exceeds remaining balance"
         )
 
+    # Generate unique receipt number
+    receipt_number = (
+        f"FT-{payment.payment_date.year}-"
+        f"{uuid.uuid4().hex[:8].upper()}"
+    )
+
     # Save payment
     new_payment = Payment(
         account_id=payment.account_id,
@@ -92,6 +101,7 @@ def create_payment(
         payment_date=payment.payment_date,
         payment_method=payment.payment_method,
         reference_number=payment.reference_number,
+        receipt_number=receipt_number,
         notes=payment.notes
     )
 
@@ -102,6 +112,7 @@ def create_payment(
     return {
         "message": "Payment recorded successfully",
         "payment_id": new_payment.id,
+        "receipt_number": new_payment.receipt_number,
         "account_id": new_payment.account_id,
         "amount": new_payment.amount,
         "payment_date": new_payment.payment_date,
@@ -113,7 +124,21 @@ def create_payment(
 # Get all payments
 @router.get("/")
 def get_payments(db: Session = Depends(get_db)):
-    return db.query(Payment).all()
+    payments = db.query(Payment).all()
+
+    return [
+        {
+            "payment_id": payment.id,
+            "receipt_number": payment.receipt_number,
+            "account_id": payment.account_id,
+            "amount": payment.amount,
+            "payment_date": payment.payment_date,
+            "payment_method": payment.payment_method,
+            "reference_number": payment.reference_number,
+            "notes": payment.notes
+        }
+        for payment in payments
+    ]
 
 
 # Get payments for a specific account
@@ -192,3 +217,55 @@ def get_account_balance(
         "remaining_balance": remaining_balance,
         "payment_status": status
     }
+    # Download payment receipt as PDF
+@router.get("/{payment_id}/receipt")
+def download_payment_receipt(
+    payment_id: int,
+    db: Session = Depends(get_db)
+):
+    payment = db.query(Payment).filter(
+        Payment.id == payment_id
+    ).first()
+
+    if not payment:
+        raise HTTPException(
+            status_code=404,
+            detail="Payment not found"
+        )
+
+    account = db.query(FinanceAccount).filter(
+        FinanceAccount.id == payment.account_id
+    ).first()
+
+    if not account:
+        raise HTTPException(
+            status_code=404,
+            detail="Finance account not found"
+        )
+
+    customer = db.query(Customer).filter(
+        Customer.id == account.customer_id
+    ).first()
+
+    if not customer:
+        raise HTTPException(
+            status_code=404,
+            detail="Customer not found"
+        )
+
+    pdf_file = generate_receipt(
+        payment,
+        account,
+        customer
+    )
+
+    filename = f"FinTrack_Receipt_{payment.id}.pdf"
+
+    return StreamingResponse(
+        pdf_file,
+        media_type="application/pdf",
+        headers={
+            "Content-Disposition": f"attachment; filename={filename}"
+        }
+    )
+

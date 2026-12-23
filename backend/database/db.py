@@ -64,6 +64,7 @@ class FinanceAccount(Base):
 
     status = Column(String(20), default="Active")
 
+
 class Payment(Base):
     __tablename__ = "payments"
 
@@ -82,5 +83,11 @@ class Payment(Base):
     payment_method = Column(String(30), nullable=False)
 
     reference_number = Column(String(100), nullable=True)
+
+    receipt_number = Column(
+        String(30),
+        unique=True,
+        nullable=True
+    )
 
     notes = Column(String(250), nullable=True)
