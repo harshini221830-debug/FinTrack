@@ -64,3 +64,23 @@ class FinanceAccount(Base):
 
     status = Column(String(20), default="Active")
 
+class Payment(Base):
+    __tablename__ = "payments"
+
+    id = Column(Integer, primary_key=True, index=True)
+
+    account_id = Column(
+        Integer,
+        ForeignKey("finance_accounts.id"),
+        nullable=False
+    )
+
+    amount = Column(Numeric(12, 2), nullable=False)
+
+    payment_date = Column(Date, nullable=False)
+
+    payment_method = Column(String(30), nullable=False)
+
+    reference_number = Column(String(100), nullable=True)
+
+    notes = Column(String(250), nullable=True)
