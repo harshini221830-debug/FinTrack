@@ -2,11 +2,11 @@
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 from pydantic import BaseModel
-from typing import Optional
 from datetime import date
 from decimal import Decimal
 
 from database.db import FinanceAccount, Customer, get_db
+from services.interest_calculator import calculate_simple_interest
 
 router = APIRouter(
     prefix="/finance",
@@ -33,36 +33,19 @@ def create_finance_account(
     ).first()
 
     if not customer:
-        raise HTTPException(
-            status_code=404,
-            detail="Customer not found"
-        )
+        raise HTTPException(status_code=404, detail="Customer not found")
 
     if account.principal_amount <= 0:
-        raise HTTPException(
-            status_code=400,
-            detail="Principal amount must be greater than zero"
-        )
+        raise HTTPException(status_code=400, detail="Principal amount must be greater than zero")
 
     if account.interest_rate < 0:
-        raise HTTPException(
-            status_code=400,
-            detail="Interest rate cannot be negative"
-        )
+        raise HTTPException(status_code=400, detail="Interest rate cannot be negative")
 
     if account.due_date <= account.agreement_date:
-        raise HTTPException(
-            status_code=400,
-            detail="Due date must be after agreement date"
-        )
+        raise HTTPException(status_code=400, detail="Due date must be after agreement date")
 
-    if account.payment_frequency not in [
-        "Monthly", "Weekly", "Daily"
-    ]:
-        raise HTTPException(
-            status_code=400,
-            detail="Invalid payment frequency"
-        )
+    if account.payment_frequency not in ["Monthly", "Weekly", "Daily"]:
+        raise HTTPException(status_code=400, detail="Invalid payment frequency")
 
     new_account = FinanceAccount(
         customer_id=account.customer_id,
@@ -105,13 +88,41 @@ def get_customer_finance_accounts(
     ).first()
 
     if not customer:
-        raise HTTPException(
-            status_code=404,
-            detail="Customer not found"
-        )
+        raise HTTPException(status_code=404, detail="Customer not found")
 
     accounts = db.query(FinanceAccount).filter(
         FinanceAccount.customer_id == customer_id
     ).all()
 
     return accounts
+
+
+@router.get("/{account_id}/calculation")
+def calculate_account_interest(
+    account_id: int,
+    db: Session = Depends(get_db)
+):
+    account = db.query(FinanceAccount).filter(
+        FinanceAccount.id == account_id
+    ).first()
+
+    if not account:
+        raise HTTPException(status_code=404, detail="Finance account not found")
+
+    days = (account.due_date - account.agreement_date).days
+
+    result = calculate_simple_interest(
+        principal=Decimal(str(account.principal_amount)),
+        annual_rate=Decimal(str(account.interest_rate)),
+        days=days
+    )
+
+    return {
+        "account_id": account.id,
+        "customer_id": account.customer_id,
+        "principal_amount": result["principal"],
+        "interest_rate": account.interest_rate,
+        "duration_days": result["days"],
+        "interest_amount": result["interest"],
+        "total_repayment_amount": result["total_amount"]
+    }
