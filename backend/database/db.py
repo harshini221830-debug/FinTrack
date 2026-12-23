@@ -1,4 +1,4 @@
-
+from sqlalchemy import Column, Integer, String, Date, ForeignKey, Numeric
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker, declarative_base
 
@@ -39,3 +39,28 @@ class Customer(Base):
     phone = Column(String(15), unique=True, nullable=False)
     email = Column(String(100), nullable=True)
     address = Column(String(250), nullable=True)
+
+
+class FinanceAccount(Base):
+    __tablename__ = "finance_accounts"
+
+    id = Column(Integer, primary_key=True, index=True)
+
+    customer_id = Column(
+        Integer,
+        ForeignKey("customers.id"),
+        nullable=False
+    )
+
+    principal_amount = Column(Numeric(12, 2), nullable=False)
+
+    interest_rate = Column(Numeric(5, 2), nullable=False)
+
+    payment_frequency = Column(String(20), nullable=False)
+
+    agreement_date = Column(Date, nullable=False)
+
+    due_date = Column(Date, nullable=False)
+
+    status = Column(String(20), default="Active")
+
