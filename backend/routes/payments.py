@@ -1,3 +1,4 @@
+
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 from pydantic import BaseModel
@@ -6,7 +7,6 @@ from decimal import Decimal
 
 from database.db import Payment, FinanceAccount, get_db
 from services.interest_calculator import calculate_simple_interest
-from decimal import Decimal
 
 router = APIRouter(
     prefix="/payments",
@@ -23,6 +23,7 @@ class PaymentCreate(BaseModel):
     notes: str = None
 
 
+# Create a new payment
 @router.post("/")
 def create_payment(
     payment: PaymentCreate,
@@ -52,6 +53,39 @@ def create_payment(
             detail="Invalid payment method"
         )
 
+    # Calculate total repayment
+    days = (
+        account.due_date - account.agreement_date
+    ).days
+
+    calculation = calculate_simple_interest(
+        principal=Decimal(str(account.principal_amount)),
+        annual_rate=Decimal(str(account.interest_rate)),
+        days=days
+    )
+
+    # Get previous payments
+    payments = db.query(Payment).filter(
+        Payment.account_id == payment.account_id
+    ).all()
+
+    total_paid = sum(
+        (Decimal(str(p.amount)) for p in payments),
+        Decimal("0.00")
+    )
+
+    remaining_balance = (
+        calculation["total_amount"] - total_paid
+    )
+
+    # Prevent overpayment
+    if payment.amount > remaining_balance:
+        raise HTTPException(
+            status_code=400,
+            detail="Payment exceeds remaining balance"
+        )
+
+    # Save payment
     new_payment = Payment(
         account_id=payment.account_id,
         amount=payment.amount,
@@ -76,11 +110,13 @@ def create_payment(
     }
 
 
+# Get all payments
 @router.get("/")
 def get_payments(db: Session = Depends(get_db)):
     return db.query(Payment).all()
 
 
+# Get payments for a specific account
 @router.get("/account/{account_id}")
 def get_account_payments(
     account_id: int,
@@ -99,6 +135,9 @@ def get_account_payments(
     return db.query(Payment).filter(
         Payment.account_id == account_id
     ).all()
+
+
+# Calculate account balance
 @router.get("/account/{account_id}/balance")
 def get_account_balance(
     account_id: int,
@@ -114,7 +153,9 @@ def get_account_balance(
             detail="Finance account not found"
         )
 
-    days = (account.due_date - account.agreement_date).days
+    days = (
+        account.due_date - account.agreement_date
+    ).days
 
     calculation = calculate_simple_interest(
         principal=Decimal(str(account.principal_amount)),
@@ -127,7 +168,7 @@ def get_account_balance(
     ).all()
 
     total_paid = sum(
-        (Decimal(str(payment.amount)) for payment in payments),
+        (Decimal(str(p.amount)) for p in payments),
         Decimal("0.00")
     )
 
