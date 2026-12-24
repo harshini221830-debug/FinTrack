@@ -121,4 +121,6 @@ class ExtensionRequest(Base):
         default="Pending",
         nullable=False
     )
+    decision_date = Column(DateTime, nullable=True)
 
+    employee_remarks = Column(String(500), nullable=True)
