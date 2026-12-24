@@ -4,8 +4,7 @@ from sqlalchemy.orm import Session
 from pydantic import BaseModel
 from datetime import date
 from decimal import Decimal
-
-from database.db import FinanceAccount, Customer, get_db
+from database.db import FinanceAccount, Customer, Payment, get_db
 from services.interest_calculator import calculate_simple_interest
 
 router = APIRouter(
@@ -125,4 +124,133 @@ def calculate_account_interest(
         "duration_days": result["days"],
         "interest_amount": result["interest"],
         "total_repayment_amount": result["total_amount"]
+    }
+
+# Check payment status and overdue days
+@router.get("/{account_id}/status")
+def get_account_payment_status(
+    account_id: int,
+    db: Session = Depends(get_db)
+):
+    account = db.query(FinanceAccount).filter(
+        FinanceAccount.id == account_id
+    ).first()
+
+    if not account:
+        raise HTTPException(
+            status_code=404,
+            detail="Finance account not found"
+        )
+
+    # Calculate total repayment
+    days = (
+        account.due_date - account.agreement_date
+    ).days
+
+    calculation = calculate_simple_interest(
+        principal=Decimal(str(account.principal_amount)),
+        annual_rate=Decimal(str(account.interest_rate)),
+        days=days
+    )
+
+    # Calculate total payments received
+    payments = db.query(Payment).filter(
+        Payment.account_id == account_id
+    ).all()
+
+    total_paid = sum(
+        (Decimal(str(p.amount)) for p in payments),
+        Decimal("0.00")
+    )
+
+    remaining_balance = (
+        calculation["total_amount"] - total_paid
+    )
+
+    # Check current date
+    today = date.today()
+
+    overdue_days = max(
+        (today - account.due_date).days,
+        0
+    )
+
+    # Determine payment status
+    if remaining_balance <= 0:
+        status = "Paid"
+        overdue_days = 0
+
+    elif today > account.due_date:
+        status = "Overdue"
+
+    elif total_paid > 0:
+        status = "Partially Paid"
+
+    else:
+        status = "Pending"
+
+    return {
+        "account_id": account.id,
+        "customer_id": account.customer_id,
+        "due_date": account.due_date,
+        "today": today,
+        "total_repayment": calculation["total_amount"],
+        "total_paid": total_paid,
+        "remaining_balance": remaining_balance,
+        "payment_status": status,
+        "overdue_days": overdue_days
+    }
+
+
+# Get all overdue finance accounts
+@router.get("/overdue")
+def get_overdue_accounts(
+    db: Session = Depends(get_db)
+):
+    accounts = db.query(FinanceAccount).all()
+
+    overdue_accounts = []
+
+    for account in accounts:
+
+        days = (
+            account.due_date - account.agreement_date
+        ).days
+
+        calculation = calculate_simple_interest(
+            principal=Decimal(str(account.principal_amount)),
+            annual_rate=Decimal(str(account.interest_rate)),
+            days=days
+        )
+
+        payments = db.query(Payment).filter(
+            Payment.account_id == account.id
+        ).all()
+
+        total_paid = sum(
+            (Decimal(str(p.amount)) for p in payments),
+            Decimal("0.00")
+        )
+
+        remaining_balance = (
+            calculation["total_amount"] - total_paid
+        )
+
+        overdue_days = (
+            date.today() - account.due_date
+        ).days
+
+        if overdue_days > 0 and remaining_balance > 0:
+            overdue_accounts.append({
+                "account_id": account.id,
+                "customer_id": account.customer_id,
+                "due_date": account.due_date,
+                "overdue_days": overdue_days,
+                "remaining_balance": remaining_balance,
+                "payment_status": "Overdue"
+            })
+
+    return {
+        "total_overdue_accounts": len(overdue_accounts),
+        "overdue_accounts": overdue_accounts
     }
