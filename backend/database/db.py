@@ -1,3 +1,6 @@
+
+from sqlalchemy import DateTime
+from datetime import datetime
 from sqlalchemy import Column, Integer, String, Date, ForeignKey, Numeric
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker, declarative_base
@@ -91,3 +94,31 @@ class Payment(Base):
     )
 
     notes = Column(String(250), nullable=True)
+
+class ExtensionRequest(Base):
+    __tablename__ = "extension_requests"
+
+    id = Column(Integer, primary_key=True, index=True)
+
+    account_id = Column(
+        Integer,
+        ForeignKey("finance_accounts.id"),
+        nullable=False
+    )
+
+    reason = Column(String(500), nullable=False)
+
+    requested_due_date = Column(Date, nullable=False)
+
+    request_date = Column(
+        DateTime,
+        default=datetime.now,
+        nullable=False
+    )
+
+    status = Column(
+        String(20),
+        default="Pending",
+        nullable=False
+    )
+
