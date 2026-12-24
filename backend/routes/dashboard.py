@@ -9,16 +9,21 @@ from database.db import (
     Customer,
     FinanceAccount,
     Payment,
+    ExtensionRequest,
+    Reminder,
     get_db
 )
 
 from services.interest_calculator import calculate_simple_interest
+
 
 router = APIRouter(
     prefix="/dashboard",
     tags=["Admin Dashboard"]
 )
 
+
+# PHASE 12 - ADMIN DASHBOARD
 
 @router.get("/summary")
 def get_dashboard_summary(
@@ -78,7 +83,9 @@ def get_dashboard_summary(
     ).all()
 
     for account in accounts:
-        days = (account.due_date - account.agreement_date).days
+        days = (
+            account.due_date - account.agreement_date
+        ).days
 
         calculation = calculate_simple_interest(
             Decimal(str(account.principal_amount)),
@@ -92,7 +99,10 @@ def get_dashboard_summary(
             Payment.account_id == account.id
         ).scalar() or Decimal("0.00")
 
-        balance = calculation["total_amount"] - Decimal(str(total_paid))
+        balance = (
+            calculation["total_amount"]
+            - Decimal(str(total_paid))
+        )
 
         if balance > 0:
             total_pending_balance += balance
@@ -109,7 +119,9 @@ def get_dashboard_summary(
                 Payment.account_id == account.id
             ).scalar() or Decimal("0.00")
 
-            days = (account.due_date - account.agreement_date).days
+            days = (
+                account.due_date - account.agreement_date
+            ).days
 
             calculation = calculate_simple_interest(
                 Decimal(str(account.principal_amount)),
@@ -117,7 +129,10 @@ def get_dashboard_summary(
                 days
             )
 
-            balance = calculation["total_amount"] - Decimal(str(total_paid))
+            balance = (
+                calculation["total_amount"]
+                - Decimal(str(total_paid))
+            )
 
             if balance > 0:
                 total_overdue += 1
@@ -130,4 +145,51 @@ def get_dashboard_summary(
         "total_pending_balance": float(total_pending_balance),
         "total_overdue_accounts": total_overdue,
         "recent_payments": recent_payment_list
+    }
+
+
+# PHASE 13 - EMPLOYEE DASHBOARD
+
+@router.get("/employee-summary")
+def get_employee_dashboard(
+    db: Session = Depends(get_db)
+):
+    # Total customers
+    total_customers = db.query(
+        func.count(Customer.id)
+    ).scalar() or 0
+
+    # Total finance accounts
+    total_accounts = db.query(
+        func.count(FinanceAccount.id)
+    ).scalar() or 0
+
+    # Pending extension requests
+    pending_extensions = db.query(
+        func.count(ExtensionRequest.id)
+    ).filter(
+        ExtensionRequest.status == "Pending"
+    ).scalar() or 0
+
+    # Overdue accounts
+    overdue_accounts = db.query(
+        func.count(FinanceAccount.id)
+    ).filter(
+        FinanceAccount.status == "Active",
+        FinanceAccount.due_date < date.today()
+    ).scalar() or 0
+
+    # Pending reminders
+    pending_reminders = db.query(
+        func.count(Reminder.id)
+    ).filter(
+        Reminder.status == "Pending"
+    ).scalar() or 0
+
+    return {
+        "total_customers": total_customers,
+        "total_finance_accounts": total_accounts,
+        "pending_extension_requests": pending_extensions,
+        "overdue_accounts": overdue_accounts,
+        "pending_reminders": pending_reminders
     }
