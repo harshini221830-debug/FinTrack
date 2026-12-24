@@ -1,7 +1,7 @@
 
 from sqlalchemy import DateTime
 from datetime import datetime
-from sqlalchemy import Column, Integer, String, Date, ForeignKey, Numeric
+from sqlalchemy import Column, Integer, String, Date, ForeignKey, Numeric, Boolean
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker, declarative_base
 
@@ -124,3 +124,17 @@ class ExtensionRequest(Base):
     decision_date = Column(DateTime, nullable=True)
 
     employee_remarks = Column(String(500), nullable=True)
+class Reminder(Base):
+    __tablename__ = "reminders"
+
+    id = Column(Integer, primary_key=True, index=True)
+    account_id = Column(
+        Integer,
+        ForeignKey("finance_accounts.id"),
+        nullable=False
+    )
+    reminder_type = Column(String(30), nullable=False)
+    message = Column(String(500), nullable=False)
+    reminder_date = Column(DateTime, default=datetime.now, nullable=False)
+    status = Column(String(20), default="Pending", nullable=False)
+    is_sent = Column(Boolean, default=False, nullable=False)

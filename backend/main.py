@@ -7,6 +7,7 @@ from routes.customers import router as customer_router
 from routes.finance import router as finance_router
 from routes.payments import router as payment_router
 from routes.extensions import router as extension_router
+from routes.reminders import router as reminder_router
 
 # Create database tables
 Base.metadata.create_all(bind=engine)
@@ -30,6 +31,7 @@ app.include_router(customer_router)
 app.include_router(finance_router)  
 app.include_router(payment_router)
 app.include_router(extension_router)
+app.include_router(reminder_router)
 
 @app.get("/")
 def home():
@@ -45,3 +47,4 @@ def health_check():
         "status": "Healthy",
         "project": "FinTrack"
     }
+# Mark a reminder as sent
