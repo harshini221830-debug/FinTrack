@@ -1,3 +1,4 @@
+from typing import Optional
 from fastapi.responses import StreamingResponse
 from database.db import Customer
 from services.receipt_generator import generate_receipt
@@ -16,14 +17,13 @@ router = APIRouter(
     tags=["Payments"]
 )
 
-
 class PaymentCreate(BaseModel):
     account_id: int
     amount: Decimal
     payment_date: date
     payment_method: str
-    reference_number: str = None
-    notes: str = None
+    reference_number: Optional[str] = None
+    notes: Optional[str] = None
 
 
 # Create a new payment

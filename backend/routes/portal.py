@@ -77,10 +77,15 @@ def get_customer_portal(
             remaining_balance = Decimal("0.00")
 
         # Determine payment status
-        if remaining_balance == 0:
+        if remaining_balance <= Decimal("0.00"):
             payment_status = "Paid"
+
         elif account.due_date < date.today():
             payment_status = "Overdue"
+
+        elif total_paid > Decimal("0.00"):
+            payment_status = "Partially Paid"
+
         else:
             payment_status = "Pending"
 
