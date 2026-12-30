@@ -22,46 +22,54 @@ navLinks.forEach(link => {
 
 
 function showSection(sectionId) {
+
     document.querySelectorAll(".page-section").forEach(section => {
         section.classList.remove("active");
     });
 
     const selectedSection = document.getElementById(sectionId);
 
-    if (selectedSection) {
-        selectedSection.classList.add("active");
-        // Load extension requests
-if (sectionId === "extensions") {
-    loadExtensions();
-}
+    if (!selectedSection) return;
 
-// Load reminders
-if (sectionId === "reminders") {
-    loadReminders();
-}
+    selectedSection.classList.add("active");
 
-        const pageName = document.getElementById("page-name");
+    const pageName = document.getElementById("page-name");
 
-        if (pageName) {
-            pageName.textContent =
-                selectedSection.querySelector("h1")?.textContent || "Dashboard";
-        }
+    if (pageName) {
+        pageName.textContent =
+            selectedSection.querySelector("h1")?.textContent || "Dashboard";
+    }
 
-        // Load customers and finance accounts
-        if (sectionId === "finance") {
-            loadFinanceCustomers();
-            loadFinanceAccounts();
-        }
+    // Load dashboard
+    if (sectionId === "dashboard") {
+        loadDashboard();
+    }
 
-        // Load customer directory
-        if (sectionId === "customers") {
-            loadCustomers();
-        }
-        // Load payment information
-        if (sectionId === "payments") {
-            loadPaymentAccounts();
-            loadPayments();
-        }
+    // Load customers
+    if (sectionId === "customers") {
+        loadCustomers();
+    }
+
+    // Load finance accounts
+    if (sectionId === "finance") {
+        loadFinanceCustomers();
+        loadFinanceAccounts();
+    }
+
+    // Load payments
+    if (sectionId === "payments") {
+        loadPaymentAccounts();
+        loadPayments();
+    }
+
+    // Load extensions
+    if (sectionId === "extensions") {
+        loadExtensions();
+    }
+
+    // Load reminders
+    if (sectionId === "reminders") {
+        loadReminders();
     }
 }
 
@@ -207,11 +215,20 @@ async function loadCustomers() {
     }
 }
 
+
 function displayCustomers(customers) {
     const container = document.getElementById("customer-content");
 
+    const isTamil = currentLanguage === "ta";
+
     if (!customers.length) {
-        container.textContent = "No customers found.";
+        container.innerHTML = `
+            <p>
+                ${isTamil
+                    ? "வாடிக்கையாளர்கள் யாரும் இல்லை."
+                    : "No customers found."}
+            </p>
+        `;
         return;
     }
 
@@ -220,37 +237,71 @@ function displayCustomers(customers) {
             <table>
                 <thead>
                     <tr>
-                        <th>ID</th>
-                        <th>Name</th>
-                        <th>Phone</th>
-                        <th>Email</th>
-                        <th>Address</th>
-                        <th>Actions</th>
+                        <th data-en="ID" data-ta="அடையாள எண்">ID</th>
+
+                        <th data-en="Name" data-ta="பெயர்">Name</th>
+
+                        <th data-en="Phone" data-ta="தொலைபேசி">
+                            Phone
+                        </th>
+
+                        <th data-en="Email" data-ta="மின்னஞ்சல்">
+                            Email
+                        </th>
+
+                        <th data-en="Address" data-ta="முகவரி">
+                            Address
+                        </th>
+
+                        <th data-en="Actions" data-ta="செயல்கள்">
+                            Actions
+                        </th>
                     </tr>
                 </thead>
+
                 <tbody>
                     ${customers.map(customer => `
                         <tr>
                             <td>${customer.id}</td>
-                            <td>${escapeHTML(customer.name)}</td>
-                            <td>${escapeHTML(customer.phone)}</td>
-                            <td>${escapeHTML(customer.email || "—")}</td>
-                            <td>${escapeHTML(customer.address || "—")}</td>
-                                <td>
-                                 <button class="edit-btn" onclick="editCustomer(${customer.id})">
-                                 Edit
-                                  </button>
 
-                                <button class="delete-btn" onclick="deleteCustomer(${customer.id})">
-                                  Delete
-                                   </button>
-                                </td>
+                            <td>${escapeHTML(customer.name)}</td>
+
+                            <td>${escapeHTML(customer.phone)}</td>
+
+                            <td>${escapeHTML(customer.email || "—")}</td>
+
+                            <td>${escapeHTML(customer.address || "—")}</td>
+
+                            <td>
+                                <button
+                                    type="button"
+                                    class="edit-btn"
+                                    data-en="Edit"
+                                    data-ta="திருத்து"
+                                    onclick="editCustomer(${customer.id})">
+                                    ${isTamil ? "திருத்து" : "Edit"}
+                                </button>
+
+                                <button
+                                    type="button"
+                                    class="delete-btn"
+                                    data-en="Delete"
+                                    data-ta="நீக்கு"
+                                    onclick="deleteCustomer(${customer.id})">
+                                    ${isTamil ? "நீக்கு" : "Delete"}
+                                </button>
+                            </td>
                         </tr>
                     `).join("")}
                 </tbody>
             </table>
         </div>
     `;
+
+    // Apply the selected language to dynamically generated elements
+    if (typeof applyLanguage === "function") {
+        applyLanguage();
+    }
 }
 
 function searchCustomers() {
@@ -269,14 +320,21 @@ function searchCustomers() {
 window.loadCustomers = loadCustomers;
 window.searchCustomers = searchCustomers;
 
+
 // FINANCE ACCOUNTS
 
+// FINANCE ACCOUNTS
 
 async function loadFinanceAccounts() {
     const container = document.getElementById("finance-content");
-    container.textContent = "Loading finance accounts...";
+    const isTamil = currentLanguage === "ta";
+
+    container.textContent = isTamil
+        ? "நிதிக் கணக்குகள் ஏற்றப்படுகின்றன..."
+        : "Loading finance accounts...";
 
     try {
+        // Fetch finance accounts and customers
         const [accountResponse, customerResponse] = await Promise.all([
             fetch(`${API_URL}/finance/`),
             fetch(`${API_URL}/customers/`)
@@ -290,16 +348,20 @@ async function loadFinanceAccounts() {
         const customers = await customerResponse.json();
 
         if (!accounts.length) {
-            container.textContent = "No finance accounts found.";
+            container.textContent = isTamil
+                ? "நிதிக் கணக்குகள் எதுவும் இல்லை."
+                : "No finance accounts found.";
             return;
         }
 
+        // Create customer lookup
         const customerMap = {};
 
         customers.forEach(customer => {
             customerMap[customer.id] = customer.name;
         });
 
+        // Fetch calculation and payment status for every account
         const accountDetails = await Promise.all(
             accounts.map(async account => {
                 try {
@@ -310,93 +372,183 @@ async function loadFinanceAccounts() {
                         ]);
 
                     if (!calculationResponse.ok || !statusResponse.ok) {
-                        throw new Error("Could not load account details");
+                        throw new Error(
+                            `Could not load account ${account.id} details`
+                        );
                     }
 
                     const calculation = await calculationResponse.json();
                     const status = await statusResponse.json();
 
-                    return { account, calculation, status };
+                    return {
+                        account,
+                        calculation,
+                        status
+                    };
 
                 } catch (error) {
-                    console.error(error);
-                    return { account, calculation: null, status: null };
+                    console.error(
+                        `Account ${account.id} loading error:`,
+                        error
+                    );
+
+                    return {
+                        account,
+                        calculation: null,
+                        status: null
+                    };
                 }
             })
         );
 
-        // Save account information for the View Details button
+        // Store account details for View Details buttons
         window.financeAccountDetails = accountDetails.map(item => ({
             ...item,
             customerName:
                 customerMap[item.account.customer_id] || "Unknown Customer"
         }));
 
+        // Tamil payment status translations
+        const statusTranslations = {
+            "Pending": "நிலுவையில்",
+            "Partially Paid": "பகுதியளவு செலுத்தப்பட்டது",
+            "Overdue": "காலாவதியானது",
+            "Paid": "முழுமையாக செலுத்தப்பட்டது",
+            "Unknown": "தெரியவில்லை"
+        };
+
+        // Generate Finance Account Directory
         container.innerHTML = `
             <div class="table-container">
                 <table>
                     <thead>
                         <tr>
-                            <th>Account ID</th>
-                            <th>Customer</th>
-                            <th>Principal</th>
-                            <th>Interest Rate</th>
-                            <th>Interest Amount</th>
-                            <th>Total Repayment</th>
-                            <th>Paid</th>
-                            <th>Balance</th>
-                            <th>Due Date</th>
-                            <th>Status</th>
-                            <th>Action</th>
+                            <th data-en="Account ID" data-ta="கணக்கு எண்">Account ID</th>
+                            <th data-en="Customer" data-ta="வாடிக்கையாளர்">Customer</th>
+                            <th data-en="Principal" data-ta="அசல் தொகை">Principal</th>
+                            <th data-en="Interest Rate" data-ta="வட்டி விகிதம்">Interest Rate</th>
+                            <th data-en="Interest Amount" data-ta="வட்டி தொகை">Interest Amount</th>
+                            <th data-en="Total Repayment" data-ta="மொத்த திருப்பிச் செலுத்த வேண்டிய தொகை">Total Repayment</th>
+                            <th data-en="Paid" data-ta="செலுத்தியது">Paid</th>
+                            <th data-en="Balance" data-ta="மீதித் தொகை">Balance</th>
+                            <th data-en="Due Date" data-ta="செலுத்த வேண்டிய தேதி">Due Date</th>
+                            <th data-en="Status" data-ta="நிலை">Status</th>
+                            <th data-en="Action" data-ta="செயல்">Action</th>
                         </tr>
                     </thead>
 
                     <tbody>
                         ${accountDetails.map(item => {
+
                             const account = item.account;
                             const calculation = item.calculation;
                             const status = item.status;
 
+                            // Interest amount
                             const interestAmount = calculation
-                                ? (calculation.interest_amount ??
-                                   calculation.interest ?? 0)
+                                ? (
+                                    calculation.interest_amount ??
+                                    calculation.interest ??
+                                    0
+                                )
                                 : 0;
 
+                            // Total repayment
                             const totalRepayment = status
                                 ? status.total_repayment
-                                : (calculation?.total_repayment ?? 0);
+                                : (
+                                    calculation?.total_repayment ??
+                                    calculation?.total_amount ??
+                                    0
+                                );
 
+                            // Total amount paid
                             const paidAmount = status
-                                ? (status.paid_amount ?? status.total_paid ?? 0)
+                                ? (
+                                    status.total_paid ??
+                                    status.paid_amount ??
+                                    0
+                                )
                                 : 0;
 
+                            // Remaining balance
                             const remainingBalance = status
                                 ? status.remaining_balance
                                 : 0;
-                            const accountStatus = status
-                                ? status.payment_status
-                                : account.status;
+
+                            // Actual payment status from backend
+                            const accountStatus =
+                                status?.payment_status ||
+                                status?.status ||
+                                account.status ||
+                                "Unknown";
+
+                            // Tamil translation
+                            const tamilStatus =
+                                statusTranslations[accountStatus] ||
+                                accountStatus;
+
+                            // Customer name
+                            const customerName =
+                                customerMap[account.customer_id] ||
+                                (isTamil
+                                    ? "தெரியாத வாடிக்கையாளர்"
+                                    : "Unknown Customer");
 
                             return `
                                 <tr>
                                     <td>#${account.id}</td>
-                                    <td>${escapeHTML(
-                                        customerMap[account.customer_id] ||
-                                        "Unknown Customer"
-                                    )}</td>
-                                    <td>${formatCurrency(account.principal_amount)}</td>
-                                    <td>${account.interest_rate}%</td>
-                                    <td>${formatCurrency(interestAmount)}</td>
-                                    <td>${formatCurrency(totalRepayment)}</td>
-                                    <td>${formatCurrency(paidAmount)}</td>
-                                    <td>${formatCurrency(remainingBalance)}</td>
-                                    <td>${escapeHTML(account.due_date)}</td>
-                                    <td>${escapeHTML(accountStatus)}</td>
+
+                                    <td>
+                                        ${escapeHTML(customerName)}
+                                    </td>
+
+                                    <td>
+                                        ${formatCurrency(account.principal_amount)}
+                                    </td>
+
+                                    <td>
+                                        ${account.interest_rate}%
+                                    </td>
+
+                                    <td>
+                                        ${formatCurrency(interestAmount)}
+                                    </td>
+
+                                    <td>
+                                        ${formatCurrency(totalRepayment)}
+                                    </td>
+
+                                    <td>
+                                        ${formatCurrency(paidAmount)}
+                                    </td>
+
+                                    <td>
+                                        ${formatCurrency(remainingBalance)}
+                                    </td>
+
+                                    <td>
+                                        ${escapeHTML(account.due_date)}
+                                    </td>
+
+                                    <td
+                                        data-en="${escapeHTML(accountStatus)}"
+                                        data-ta="${escapeHTML(tamilStatus)}">
+                                        ${escapeHTML(
+                                            isTamil ? tamilStatus : accountStatus
+                                        )}
+                                    </td>
+
                                     <td>
                                         <button
+                                            type="button"
                                             class="primary-btn"
+                                            data-en="View Details"
+                                            data-ta="விவரங்களைக் காண்க"
                                             onclick="viewFinanceAccountDetails(${account.id})">
-                                            View Details
+                                            ${isTamil
+                                                ? "விவரங்களைக் காண்க"
+                                                : "View Details"}
                                         </button>
                                     </td>
                                 </tr>
@@ -409,17 +561,28 @@ async function loadFinanceAccounts() {
             <div id="finance-details-panel"></div>
         `;
 
+        // Apply selected language to generated elements
+        if (typeof applyLanguage === "function") {
+            applyLanguage();
+        }
+
     } catch (error) {
         console.error("Finance account loading error:", error);
+
         container.textContent = error.message;
     }
 }
 
 // PAYMENTS
 
+
 async function loadPayments() {
     const container = document.getElementById("payment-content");
-    container.textContent = "Loading payments...";
+    const isTamil = currentLanguage === "ta";
+
+    container.textContent = isTamil
+        ? "கட்டண வரலாறு ஏற்றப்படுகிறது..."
+        : "Loading payments...";
 
     try {
         const response = await fetch(`${API_URL}/payments/`);
@@ -431,61 +594,144 @@ async function loadPayments() {
         const payments = await response.json();
 
         if (!payments.length) {
-            container.textContent = "No payments found.";
+            container.innerHTML = `
+                <p
+                    data-en="No payments found."
+                    data-ta="கட்டண விவரங்கள் எதுவும் இல்லை.">
+                    ${isTamil
+                        ? "கட்டண விவரங்கள் எதுவும் இல்லை."
+                        : "No payments found."}
+                </p>
+            `;
             return;
         }
 
+        // Payment method translations
+        const methodTranslations = {
+            "Cash": "ரொக்கம்",
+            "UPI": "UPI",
+            "Bank Transfer": "வங்கி பரிமாற்றம்"
+        };
+
+        // Display payment history
         container.innerHTML = `
             <div class="table-container">
                 <table>
                     <thead>
                         <tr>
-                            <th>Payment ID</th>
-                            <th>Account ID</th>
-                            <th>Receipt</th>
-                            <th>Amount</th>
-                            <th>Date</th>
-                            <th>Method</th>
-                            <th>Action</th>
+                            <th
+                                data-en="Payment ID"
+                                data-ta="கட்டண எண்">Payment ID</th>
+
+                            <th
+                                data-en="Account ID"
+                                data-ta="கணக்கு எண்">Account ID</th>
+
+                            <th
+                                data-en="Receipt"
+                                data-ta="ரசீது">Receipt</th>
+
+                            <th
+                                data-en="Amount"
+                                data-ta="தொகை">Amount</th>
+
+                            <th
+                                data-en="Date"
+                                data-ta="தேதி">Date</th>
+
+                            <th
+                                data-en="Method"
+                                data-ta="செலுத்தும் முறை">Method</th>
+
+                            <th
+                                data-en="Action"
+                                data-ta="செயல்">Action</th>
                         </tr>
                     </thead>
 
                     <tbody>
-                        ${payments.map(payment => `
-                            <tr>
-                                <td>${payment.payment_id}</td>
-                                <td>${payment.account_id}</td>
-                                <td>${escapeHTML(payment.receipt_number || "—")}</td>
-                                <td>
-                                    <strong>${formatCurrency(payment.amount)}</strong>
-                                </td>
-                                <td>${escapeHTML(payment.payment_date)}</td>
-                                <td>${escapeHTML(payment.payment_method)}</td>
-                                <td>
-                                    <button
-                                        type="button"
-                                        class="primary-btn"
-                                        onclick="downloadPaymentReceipt(${payment.payment_id})">
-                                        Download PDF
-                                    </button>
-                                </td>
-                            </tr>
-                        `).join("")}
+                        ${payments.map(payment => {
+
+                            const paymentMethod =
+                                payment.payment_method || "";
+
+                            const tamilMethod =
+                                methodTranslations[paymentMethod] ||
+                                paymentMethod;
+
+                            return `
+                                <tr>
+                                    <td>${payment.payment_id}</td>
+
+                                    <td>${payment.account_id}</td>
+
+                                    <td>
+                                        ${escapeHTML(
+                                            payment.receipt_number || "—"
+                                        )}
+                                    </td>
+
+                                    <td>
+                                        <strong>
+                                            ${formatCurrency(payment.amount)}
+                                        </strong>
+                                    </td>
+
+                                    <td>
+                                        ${escapeHTML(payment.payment_date)}
+                                    </td>
+
+                                    <td
+                                        data-en="${escapeHTML(paymentMethod)}"
+                                        data-ta="${escapeHTML(tamilMethod)}">
+                                        ${escapeHTML(
+                                            isTamil ? tamilMethod : paymentMethod
+                                        )}
+                                    </td>
+
+                                    <td>
+                                        <button
+                                            type="button"
+                                            class="primary-btn"
+                                            data-en="Download PDF"
+                                            data-ta="PDF பதிவிறக்கவும்"
+                                            onclick="downloadPaymentReceipt(${payment.payment_id})">
+                                            ${isTamil
+                                                ? "PDF பதிவிறக்கவும்"
+                                                : "Download PDF"}
+                                        </button>
+                                    </td>
+                                </tr>
+                            `;
+                        }).join("")}
                     </tbody>
                 </table>
             </div>
         `;
 
+        // Apply selected language to dynamically generated content
+        if (typeof applyLanguage === "function") {
+            applyLanguage();
+        }
+
     } catch (error) {
+        console.error("Payment loading error:", error);
         container.textContent = error.message;
     }
 }
 
 // EXTENSION REQUESTS
 
+
+// EXTENSION REQUESTS
+
 async function loadExtensions() {
     const container = document.getElementById("extension-content");
-    container.textContent = "Loading extension requests...";
+    const isTamil = currentLanguage === "ta";
+
+    container.textContent = isTamil
+        ? "கால நீட்டிப்பு கோரிக்கைகள் ஏற்றப்படுகின்றன..."
+        : "Loading extension requests...";
 
     try {
         const response = await fetch(`${API_URL}/extensions/pending`);
@@ -497,52 +743,75 @@ async function loadExtensions() {
         const requests = await response.json();
 
         if (!requests.length) {
-            container.textContent = "No pending extension requests.";
+            container.innerHTML = `
+                <p>
+                    ${isTamil
+                        ? "நிலுவையில் உள்ள கால நீட்டிப்பு கோரிக்கைகள் எதுவும் இல்லை."
+                        : "No pending extension requests."}
+                </p>
+            `;
             return;
         }
+
+        const statusTranslations = {
+            "Pending": "நிலுவையில்",
+            "Approved": "அங்கீகரிக்கப்பட்டது",
+            "Rejected": "நிராகரிக்கப்பட்டது"
+        };
 
         container.innerHTML = `
             <div class="table-container">
                 <table>
                     <thead>
                         <tr>
-                            <th>Request ID</th>
-                            <th>Account ID</th>
-                            <th>Reason</th>
-                            <th>Requested Due Date</th>
-                            <th>Request Date</th>
-                            <th>Status</th>
-                            <th>Actions</th>
+                            <th>${isTamil ? "கோரிக்கை எண்" : "Request ID"}</th>
+                            <th>${isTamil ? "கணக்கு எண்" : "Account ID"}</th>
+                            <th>${isTamil ? "காரணம்" : "Reason"}</th>
+                            <th>${isTamil ? "கோரப்பட்ட புதிய தேதி" : "Requested Due Date"}</th>
+                            <th>${isTamil ? "கோரிக்கை தேதி" : "Request Date"}</th>
+                            <th>${isTamil ? "நிலை" : "Status"}</th>
+                            <th>${isTamil ? "செயல்கள்" : "Actions"}</th>
                         </tr>
                     </thead>
 
                     <tbody>
-                        ${requests.map(request => `
-                            <tr>
-                                <td>#${request.id}</td>
-                                <td>#${request.account_id}</td>
-                                <td>${escapeHTML(request.reason)}</td>
-                                <td>${escapeHTML(request.requested_due_date)}</td>
-                                <td>${escapeHTML(request.request_date || "—")}</td>
-                                <td>${escapeHTML(request.status)}</td>
+                        ${requests.map(request => {
+                            const statusText = isTamil
+                                ? (statusTranslations[request.status] || request.status)
+                                : request.status;
 
-                                <td>
-                                    <button
-                                        type="button"
-                                        class="primary-btn"
-                                        onclick="approveExtension(${request.id})">
-                                        Approve
-                                    </button>
+                            return `
+                                <tr>
+                                    <td>#${request.id}</td>
 
-                                    <button
-                                        type="button"
-                                        class="delete-btn"
-                                        onclick="rejectExtension(${request.id})">
-                                        Reject
-                                    </button>
-                                </td>
-                            </tr>
-                        `).join("")}
+                                    <td>#${request.account_id}</td>
+
+                                    <td>${escapeHTML(request.reason)}</td>
+
+                                    <td>${escapeHTML(request.requested_due_date)}</td>
+
+                                    <td>${escapeHTML(request.request_date || "—")}</td>
+
+                                    <td>${escapeHTML(statusText)}</td>
+
+                                    <td>
+                                        <button
+                                            type="button"
+                                            class="primary-btn"
+                                            onclick="approveExtension(${request.id})">
+                                            ${isTamil ? "அங்கீகரி" : "Approve"}
+                                        </button>
+
+                                        <button
+                                            type="button"
+                                            class="delete-btn"
+                                            onclick="rejectExtension(${request.id})">
+                                            ${isTamil ? "நிராகரி" : "Reject"}
+                                        </button>
+                                    </td>
+                                </tr>
+                            `;
+                        }).join("")}
                     </tbody>
                 </table>
             </div>
@@ -550,14 +819,23 @@ async function loadExtensions() {
 
     } catch (error) {
         console.error("Extension loading error:", error);
-        container.textContent = error.message;
+
+        container.textContent = isTamil
+            ? "கால நீட்டிப்பு கோரிக்கைகளை ஏற்ற முடியவில்லை."
+            : error.message;
     }
 }
 
 
+// REMINDERS
+
 async function loadReminders() {
     const container = document.getElementById("reminder-content");
-    container.textContent = "Loading reminders...";
+    const isTamil = currentLanguage === "ta";
+
+    container.textContent = isTamil
+        ? "நினைவூட்டல்கள் ஏற்றப்படுகின்றன..."
+        : "Loading reminders...";
 
     try {
         const response = await fetch(`${API_URL}/reminders/`);
@@ -568,65 +846,167 @@ async function loadReminders() {
 
         const reminders = await response.json();
 
+        // Reminder translations
+        const typeTranslations = {
+            "Upcoming Due Date": "வரவிருக்கும் கட்டண தேதி",
+            "Overdue": "காலாவதியானது"
+        };
+
+        const statusTranslations = {
+            "Pending": "நிலுவையில்",
+            "Sent": "அனுப்பப்பட்டது"
+        };
+
         container.innerHTML = `
             <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:20px;">
 
-                <button type="button"
+                <button
+                    type="button"
                     class="primary-btn"
+                    data-en="Generate Upcoming Reminders"
+                    data-ta="வரவிருக்கும் நினைவூட்டல்களை உருவாக்கவும்"
                     onclick="generateReminders('upcoming')">
-                    Generate Upcoming Reminders
+                    ${isTamil
+                        ? "வரவிருக்கும் நினைவூட்டல்களை உருவாக்கவும்"
+                        : "Generate Upcoming Reminders"}
                 </button>
 
-                <button type="button"
+                <button
+                    type="button"
                     class="primary-btn"
+                    data-en="Generate Overdue Reminders"
+                    data-ta="காலாவதியான நினைவூட்டல்களை உருவாக்கவும்"
                     onclick="generateReminders('overdue')">
-                    Generate Overdue Reminders
+                    ${isTamil
+                        ? "காலாவதியான நினைவூட்டல்களை உருவாக்கவும்"
+                        : "Generate Overdue Reminders"}
                 </button>
 
             </div>
 
             ${reminders.length === 0
-                ? "<p>No reminders found.</p>"
+                ? `
+                    <p>
+                        ${isTamil
+                            ? "நினைவூட்டல்கள் எதுவும் இல்லை."
+                            : "No reminders found."}
+                    </p>
+                `
                 : `
                     <div class="table-container">
                         <table>
                             <thead>
                                 <tr>
-                                    <th>Reminder ID</th>
-                                    <th>Account ID</th>
-                                    <th>Type</th>
-                                    <th>Message</th>
-                                    <th>Date</th>
-                                    <th>Status</th>
-                                    <th>Action</th>
+                                    <th data-en="Reminder ID" data-ta="நினைவூட்டல் எண்">Reminder ID</th>
+                                    <th data-en="Account ID" data-ta="கணக்கு எண்">Account ID</th>
+                                    <th data-en="Type" data-ta="வகை">Type</th>
+                                    <th data-en="Message" data-ta="செய்தி">Message</th>
+                                    <th data-en="Date" data-ta="தேதி">Date</th>
+                                    <th data-en="Status" data-ta="நிலை">Status</th>
+                                    <th data-en="Action" data-ta="செயல்">Action</th>
                                 </tr>
                             </thead>
 
                             <tbody>
-                                ${reminders.map(reminder => `
-                                    <tr>
-                                        <td>#${reminder.id}</td>
-                                        <td>#${reminder.account_id}</td>
-                                        <td>${escapeHTML(reminder.reminder_type)}</td>
-                                        <td>${escapeHTML(reminder.message)}</td>
-                                        <td>${escapeHTML(reminder.reminder_date)}</td>
-                                        <td>${escapeHTML(reminder.status)}</td>
+                                ${reminders.map(reminder => {
 
-                                        <td>
-                                            ${reminder.status === "Pending" && !reminder.is_sent
-                                                ? `
-                                                    <button
-                                                        type="button"
-                                                        class="primary-btn"
-                                                        onclick="markReminderAsSent(${reminder.id})">
-                                                        Mark as Sent
-                                                    </button>
-                                                `
-                                                : "—"
-                                            }
-                                        </td>
-                                    </tr>
-                                `).join("")}
+                                    const reminderType =
+                                        reminder.reminder_type || "—";
+
+                                    const tamilType =
+                                        typeTranslations[reminderType] ||
+                                        reminderType;
+
+                                    const status =
+                                        reminder.status || "—";
+
+                                    const tamilStatus =
+                                        statusTranslations[status] ||
+                                        status;
+
+                                    // Translate reminder message
+                                    const messageEnglish =
+                                        reminder.message || "—";
+
+                                    const dueDateMatch =
+                                        messageEnglish.match(/\d{4}-\d{2}-\d{2}/);
+
+                                    const dueDate = dueDateMatch
+                                        ? dueDateMatch[0]
+                                        : "";
+
+                                    let messageTamil = messageEnglish;
+
+                                    if (
+                                        reminderType === "Overdue" &&
+                                        dueDate
+                                    ) {
+                                        messageTamil =
+                                            `தாமதமான கட்டண நினைவூட்டல்: நிதிக் கணக்கு ${reminder.account_id} செலுத்த வேண்டிய தேதி ${dueDate}.`;
+
+                                    } else if (
+                                        reminderType === "Upcoming Due Date" &&
+                                        dueDate
+                                    ) {
+                                        messageTamil =
+                                            `கட்டண நினைவூட்டல்: உங்கள் நிதிக் கணக்கு ${reminder.account_id} செலுத்த வேண்டிய தேதி ${dueDate}.`;
+                                    }
+
+                                    const actionButton =
+                                        status === "Pending" &&
+                                        !reminder.is_sent
+                                            ? `
+                                                <button
+                                                    type="button"
+                                                    class="primary-btn"
+                                                    data-en="Mark as Sent"
+                                                    data-ta="அனுப்பியதாகக் குறிக்கவும்"
+                                                    onclick="markReminderAsSent(${reminder.id})">
+                                                    ${isTamil
+                                                        ? "அனுப்பியதாகக் குறிக்கவும்"
+                                                        : "Mark as Sent"}
+                                                </button>
+                                            `
+                                            : "—";
+
+                                    return `
+                                        <tr>
+                                            <td>#${reminder.id}</td>
+
+                                            <td>#${reminder.account_id}</td>
+
+                                            <td
+                                                data-en="${escapeHTML(reminderType)}"
+                                                data-ta="${escapeHTML(tamilType)}">
+                                                ${escapeHTML(
+                                                    isTamil ? tamilType : reminderType
+                                                )}
+                                            </td>
+
+                                            <td
+                                                data-en="${escapeHTML(messageEnglish)}"
+                                                data-ta="${escapeHTML(messageTamil)}">
+                                                ${escapeHTML(
+                                                    isTamil ? messageTamil : messageEnglish
+                                                )}
+                                            </td>
+
+                                            <td>
+                                                ${escapeHTML(reminder.reminder_date || "—")}
+                                            </td>
+
+                                            <td
+                                                data-en="${escapeHTML(status)}"
+                                                data-ta="${escapeHTML(tamilStatus)}">
+                                                ${escapeHTML(
+                                                    isTamil ? tamilStatus : status
+                                                )}
+                                            </td>
+
+                                            <td>${actionButton}</td>
+                                        </tr>
+                                    `;
+                                }).join("")}
                             </tbody>
                         </table>
                     </div>
@@ -634,24 +1014,39 @@ async function loadReminders() {
             }
         `;
 
+        if (typeof applyLanguage === "function") {
+            applyLanguage();
+        }
+
     } catch (error) {
         console.error("Reminder loading error:", error);
-        container.textContent = error.message;
+
+        container.textContent = isTamil
+            ? "நினைவூட்டல்களை ஏற்ற முடியவில்லை."
+            : error.message;
     }
 }
+
+// CUSTOMER PORTAL
+
 
 // CUSTOMER PORTAL
 
 async function loadCustomerPortal() {
     const customerId = document.getElementById("portal-customer-id").value;
     const container = document.getElementById("portal-content");
+    const isTamil = currentLanguage === "ta";
 
     if (!customerId || Number(customerId) <= 0) {
-        container.textContent = "Please enter a valid customer ID.";
+        container.textContent = isTamil
+            ? "சரியான வாடிக்கையாளர் எண்ணை உள்ளிடவும்."
+            : "Please enter a valid customer ID.";
         return;
     }
 
-    container.textContent = "Loading customer account...";
+    container.textContent = isTamil
+        ? "வாடிக்கையாளர் கணக்கு ஏற்றப்படுகிறது..."
+        : "Loading customer account...";
 
     try {
         const response = await fetch(
@@ -661,194 +1056,406 @@ async function loadCustomerPortal() {
         const data = await response.json();
 
         if (!response.ok) {
-            throw new Error(data.detail || "Customer not found");
+            throw new Error(
+                typeof data.detail === "string"
+                    ? data.detail
+                    : (isTamil
+                        ? "வாடிக்கையாளரைக் கண்டறிய முடியவில்லை."
+                        : "Customer not found")
+            );
         }
 
         const customer = data.customer;
         const accounts = data.finance_accounts || [];
 
+        // Tamil translations
+        const statusTranslations = {
+            "Pending": "நிலுவையில்",
+            "Partially Paid": "பகுதியளவு செலுத்தப்பட்டது",
+            "Overdue": "காலாவதியானது",
+            "Paid": "முழுமையாக செலுத்தப்பட்டது"
+        };
+
+        const frequencyTranslations = {
+            "Monthly": "மாதந்தோறும்",
+            "Weekly": "வாரந்தோறும்",
+            "Daily": "தினமும்"
+        };
+
+        const methodTranslations = {
+            "Cash": "ரொக்கம்",
+            "UPI": "UPI",
+            "Bank Transfer": "வங்கி பரிமாற்றம்"
+        };
+
+        const extensionStatusTranslations = {
+            "Pending": "நிலுவையில்",
+            "Approved": "அங்கீகரிக்கப்பட்டது",
+            "Rejected": "நிராகரிக்கப்பட்டது"
+        };
+
+        // Customer Profile
         container.innerHTML = `
             <div class="panel">
-                <h3>Customer Profile</h3>
+
+                <h3>
+                    ${isTamil ? "வாடிக்கையாளர் விவரம்" : "Customer Profile"}
+                </h3>
 
                 <div class="overview-item">
-                    <span>Customer ID</span>
+                    <span>${isTamil ? "வாடிக்கையாளர் எண்" : "Customer ID"}</span>
                     <strong>${customer.customer_id}</strong>
                 </div>
 
                 <div class="overview-item">
-                    <span>Customer Name</span>
+                    <span>${isTamil ? "வாடிக்கையாளர் பெயர்" : "Customer Name"}</span>
                     <strong>${escapeHTML(customer.name)}</strong>
                 </div>
 
                 <div class="overview-item">
-                    <span>Phone</span>
+                    <span>${isTamil ? "தொலைபேசி எண்" : "Phone"}</span>
                     <strong>${escapeHTML(customer.phone)}</strong>
                 </div>
 
                 <div class="overview-item">
-                    <span>Email</span>
-                    <strong>${escapeHTML(customer.email || "Not provided")}</strong>
+                    <span>${isTamil ? "மின்னஞ்சல்" : "Email"}</span>
+                    <strong>
+                        ${escapeHTML(
+                            customer.email ||
+                            (isTamil ? "வழங்கப்படவில்லை" : "Not provided")
+                        )}
+                    </strong>
                 </div>
 
                 <div class="overview-item">
-                    <span>Address</span>
-                    <strong>${escapeHTML(customer.address || "Not provided")}</strong>
+                    <span>${isTamil ? "முகவரி" : "Address"}</span>
+                    <strong>
+                        ${escapeHTML(
+                            customer.address ||
+                            (isTamil ? "வழங்கப்படவில்லை" : "Not provided")
+                        )}
+                    </strong>
                 </div>
 
                 <div class="overview-item">
-                    <span>Total Finance Accounts</span>
+                    <span>
+                        ${isTamil
+                            ? "மொத்த நிதிக் கணக்குகள்"
+                            : "Total Finance Accounts"}
+                    </span>
                     <strong>${data.total_finance_accounts}</strong>
                 </div>
+
             </div>
 
-            ${accounts.length === 0
-                ? "<p>No finance accounts found.</p>"
-                : accounts.map(account => {
+            ${
+                accounts.length === 0
+                    ? `
+                        <p>
+                            ${isTamil
+                                ? "நிதிக் கணக்குகள் எதுவும் இல்லை."
+                                : "No finance accounts found."}
+                        </p>
+                    `
+                    : accounts.map(account => {
 
-                    const payments = account.payment_history || [];
-                    const extensions = account.extension_history || [];
+                        const payments = account.payment_history || [];
+                        const extensions = account.extension_history || [];
 
-                    return `
-                        <div class="panel" style="margin-top:20px;">
+                        const paymentStatus =
+                            account.payment_status || "Unavailable";
 
-                            <h3>Finance Account #${account.account_id}</h3>
+                        const displayPaymentStatus = isTamil
+                            ? (
+                                statusTranslations[paymentStatus] ||
+                                paymentStatus
+                            )
+                            : paymentStatus;
 
-                            <div class="overview-item">
-                                <span>Principal Amount</span>
-                                <strong>${formatCurrency(account.principal_amount)}</strong>
+                        const frequency =
+                            account.payment_frequency || "—";
+
+                        const displayFrequency = isTamil
+                            ? (
+                                frequencyTranslations[frequency] ||
+                                frequency
+                            )
+                            : frequency;
+
+                        return `
+                            <div class="panel" style="margin-top:20px;">
+
+                                <h3>
+                                    ${
+                                        isTamil
+                                            ? "நிதிக் கணக்கு"
+                                            : "Finance Account"
+                                    }
+                                    #${account.account_id}
+                                </h3>
+
+                                <div class="overview-item">
+                                    <span>
+                                        ${isTamil ? "அசல் தொகை" : "Principal Amount"}
+                                    </span>
+                                    <strong>
+                                        ${formatCurrency(account.principal_amount)}
+                                    </strong>
+                                </div>
+
+                                <div class="overview-item">
+                                    <span>
+                                        ${isTamil ? "வட்டி விகிதம்" : "Interest Rate"}
+                                    </span>
+                                    <strong>${account.interest_rate}%</strong>
+                                </div>
+
+                                <div class="overview-item">
+                                    <span>
+                                        ${isTamil ? "கட்டண இடைவெளி" : "Payment Frequency"}
+                                    </span>
+                                    <strong>${escapeHTML(displayFrequency)}</strong>
+                                </div>
+
+                                <div class="overview-item">
+                                    <span>
+                                        ${isTamil
+                                            ? "மொத்த திருப்பிச் செலுத்த வேண்டிய தொகை"
+                                            : "Total Repayment"}
+                                    </span>
+                                    <strong>
+                                        ${formatCurrency(account.total_repayment)}
+                                    </strong>
+                                </div>
+
+                                <div class="overview-item">
+                                    <span>
+                                        ${isTamil ? "செலுத்திய தொகை" : "Amount Paid"}
+                                    </span>
+                                    <strong>
+                                        ${formatCurrency(account.total_paid)}
+                                    </strong>
+                                </div>
+
+                                <div class="overview-item">
+                                    <span>
+                                        ${isTamil ? "மீதமுள்ள தொகை" : "Remaining Balance"}
+                                    </span>
+                                    <strong>
+                                        ${formatCurrency(account.remaining_balance)}
+                                    </strong>
+                                </div>
+
+                                <div class="overview-item">
+                                    <span>
+                                        ${isTamil ? "ஒப்பந்த தேதி" : "Agreement Date"}
+                                    </span>
+                                    <strong>
+                                        ${escapeHTML(account.agreement_date)}
+                                    </strong>
+                                </div>
+
+                                <div class="overview-item">
+                                    <span>
+                                        ${isTamil ? "செலுத்த வேண்டிய தேதி" : "Due Date"}
+                                    </span>
+                                    <strong>
+                                        ${escapeHTML(account.due_date)}
+                                    </strong>
+                                </div>
+
+                                <div class="overview-item">
+                                    <span>
+                                        ${isTamil ? "கட்டண நிலை" : "Payment Status"}
+                                    </span>
+                                    <strong>
+                                        ${escapeHTML(
+                                            isTamil && paymentStatus === "Unavailable"
+                                                ? "கிடைக்கவில்லை"
+                                                : displayPaymentStatus
+                                        )}
+                                    </strong>
+                                </div>
+
+                                <hr>
+
+                                <!-- PAYMENT HISTORY -->
+
+                                <h3>
+                                    ${isTamil ? "கட்டண வரலாறு" : "Payment History"}
+                                </h3>
+
+                                ${
+                                    payments.length === 0
+                                        ? `
+                                            <p>
+                                                ${isTamil
+                                                    ? "இந்தக் கணக்கிற்கு எந்தக் கட்டணமும் பதிவு செய்யப்படவில்லை."
+                                                    : "No payments recorded for this account."}
+                                            </p>
+                                        `
+                                        : `
+                                            <div class="table-container">
+                                                <table>
+                                                    <thead>
+                                                        <tr>
+                                                            <th>${isTamil ? "கட்டண எண்" : "Payment ID"}</th>
+                                                            <th>${isTamil ? "ரசீது" : "Receipt"}</th>
+                                                            <th>${isTamil ? "தொகை" : "Amount"}</th>
+                                                            <th>${isTamil ? "தேதி" : "Date"}</th>
+                                                            <th>${isTamil ? "செலுத்தும் முறை" : "Method"}</th>
+                                                            <th>${isTamil ? "செயல்" : "Action"}</th>
+                                                        </tr>
+                                                    </thead>
+
+                                                    <tbody>
+                                                        ${payments.map(payment => {
+
+                                                            const method =
+                                                                payment.payment_method || "—";
+
+                                                            const displayMethod = isTamil
+                                                                ? (
+                                                                    methodTranslations[method] ||
+                                                                    method
+                                                                )
+                                                                : method;
+
+                                                            return `
+                                                                <tr>
+                                                                    <td>#${payment.payment_id}</td>
+
+                                                                    <td>
+                                                                        ${escapeHTML(
+                                                                            payment.receipt_number || "—"
+                                                                        )}
+                                                                    </td>
+
+                                                                    <td>
+                                                                        ${formatCurrency(payment.amount)}
+                                                                    </td>
+
+                                                                    <td>
+                                                                        ${escapeHTML(payment.payment_date)}
+                                                                    </td>
+
+                                                                    <td>
+                                                                        ${escapeHTML(displayMethod)}
+                                                                    </td>
+
+                                                                    <td>
+                                                                        <button
+                                                                            type="button"
+                                                                            class="primary-btn"
+                                                                            onclick="downloadPaymentReceipt(${Number(payment.payment_id)})">
+                                                                            ${isTamil
+                                                                                ? "ரசீதைப் பதிவிறக்கவும்"
+                                                                                : "Download Receipt"}
+                                                                        </button>
+                                                                    </td>
+                                                                </tr>
+                                                            `;
+                                                        }).join("")}
+                                                    </tbody>
+                                                </table>
+                                            </div>
+                                        `
+                                }
+
+                                <hr>
+
+                                <!-- EXTENSION HISTORY -->
+
+                                <h3>
+                                    ${
+                                        isTamil
+                                            ? "கால நீட்டிப்பு கோரிக்கை வரலாறு"
+                                            : "Extension Request History"
+                                    }
+                                </h3>
+
+                                ${
+                                    extensions.length === 0
+                                        ? `
+                                            <p>
+                                                ${isTamil
+                                                    ? "கால நீட்டிப்பு கோரிக்கைகள் எதுவும் இல்லை."
+                                                    : "No extension requests found."}
+                                            </p>
+                                        `
+                                        : `
+                                            <div class="table-container">
+                                                <table>
+                                                    <thead>
+                                                        <tr>
+                                                            <th>${isTamil ? "கோரிக்கை எண்" : "Request ID"}</th>
+                                                            <th>${isTamil ? "காரணம்" : "Reason"}</th>
+                                                            <th>${isTamil ? "கோரப்பட்ட புதிய தேதி" : "Requested Due Date"}</th>
+                                                            <th>${isTamil ? "கோரிக்கை தேதி" : "Request Date"}</th>
+                                                            <th>${isTamil ? "நிலை" : "Status"}</th>
+                                                            <th>${isTamil ? "பணியாளர் குறிப்புகள்" : "Employee Remarks"}</th>
+                                                        </tr>
+                                                    </thead>
+
+                                                    <tbody>
+                                                        ${extensions.map(extension => {
+
+                                                            const extensionStatus =
+                                                                extension.status || "—";
+
+                                                            const displayExtensionStatus = isTamil
+                                                                ? (
+                                                                    extensionStatusTranslations[extensionStatus] ||
+                                                                    extensionStatus
+                                                                )
+                                                                : extensionStatus;
+
+                                                            return `
+                                                                <tr>
+                                                                    <td>#${extension.request_id}</td>
+
+                                                                    <td>
+                                                                        ${escapeHTML(extension.reason)}
+                                                                    </td>
+
+                                                                    <td>
+                                                                        ${escapeHTML(extension.requested_due_date)}
+                                                                    </td>
+
+                                                                    <td>
+                                                                        ${escapeHTML(extension.request_date || "—")}
+                                                                    </td>
+
+                                                                    <td>
+                                                                        ${escapeHTML(displayExtensionStatus)}
+                                                                    </td>
+
+                                                                    <td>
+                                                                        ${escapeHTML(
+                                                                            extension.employee_remarks || "—"
+                                                                        )}
+                                                                    </td>
+                                                                </tr>
+                                                            `;
+                                                        }).join("")}
+                                                    </tbody>
+                                                </table>
+                                            </div>
+                                        `
+                                }
+
                             </div>
-
-                            <div class="overview-item">
-                                <span>Interest Rate</span>
-                                <strong>${account.interest_rate}%</strong>
-                            </div>
-
-                            <div class="overview-item">
-                                <span>Payment Frequency</span>
-                                <strong>${escapeHTML(account.payment_frequency)}</strong>
-                            </div>
-
-                            <div class="overview-item">
-                                <span>Total Repayment</span>
-                                <strong>${formatCurrency(account.total_repayment)}</strong>
-                            </div>
-
-                            <div class="overview-item">
-                                <span>Amount Paid</span>
-                                <strong>${formatCurrency(account.total_paid)}</strong>
-                            </div>
-
-                            <div class="overview-item">
-                                <span>Remaining Balance</span>
-                                <strong>${formatCurrency(account.remaining_balance)}</strong>
-                            </div>
-
-                            <div class="overview-item">
-                                <span>Agreement Date</span>
-                                <strong>${escapeHTML(account.agreement_date)}</strong>
-                            </div>
-
-                            <div class="overview-item">
-                                <span>Due Date</span>
-                                <strong>${escapeHTML(account.due_date)}</strong>
-                            </div>
-
-                            <div class="overview-item">
-                                <span>Payment Status</span>
-                                <strong>${escapeHTML(account.payment_status || "Unavailable")}</strong>
-                            </div>
-
-                            <hr>
-
-                            <h3>Payment History</h3>
-
-                            ${payments.length === 0
-                                ? "<p>No payments recorded for this account.</p>"
-                                : `
-                                    <div class="table-container">
-                                        <table>
-                                            <thead>
-                                                <tr>
-                                                    <th>Payment ID</th>
-                                                    <th>Receipt</th>
-                                                    <th>Amount</th>
-                                                    <th>Date</th>
-                                                    <th>Method</th>
-                                                    <th>Action</th>
-                                                </tr>
-                                            </thead>
-
-                                            <tbody>
-                                                ${payments.map(payment => `
-                                                    <tr>
-                                                        <td>#${payment.payment_id}</td>
-                                                        <td>${escapeHTML(payment.receipt_number || "—")}</td>
-                                                        <td>${formatCurrency(payment.amount)}</td>
-                                                        <td>${escapeHTML(payment.payment_date)}</td>
-                                                        <td>${escapeHTML(payment.payment_method)}</td>
-                                                        <td>
-                                                            <button
-                                                                type="button"
-                                                                class="primary-btn"
-                                                                onclick="downloadPaymentReceipt(${Number(payment.payment_id)})">
-                                                                Download Receipt
-                                                            </button>
-                                                        </td>
-                                                    </tr>
-                                                `).join("")}
-                                            </tbody>
-                                        </table>
-                                    </div>
-                                `
-                            }
-
-                            <hr>
-
-                            <h3>Extension Request History</h3>
-
-                            ${extensions.length === 0
-                                ? "<p>No extension requests found.</p>"
-                                : `
-                                    <div class="table-container">
-                                        <table>
-                                            <thead>
-                                                <tr>
-                                                    <th>Request ID</th>
-                                                    <th>Reason</th>
-                                                    <th>Requested Due Date</th>
-                                                    <th>Request Date</th>
-                                                    <th>Status</th>
-                                                    <th>Employee Remarks</th>
-                                                </tr>
-                                            </thead>
-
-                                            <tbody>
-                                                ${extensions.map(extension => `
-                                                    <tr>
-                                                        <td>#${extension.request_id}</td>
-                                                        <td>${escapeHTML(extension.reason)}</td>
-                                                        <td>${escapeHTML(extension.requested_due_date)}</td>
-                                                        <td>${escapeHTML(extension.request_date || "—")}</td>
-                                                        <td>${escapeHTML(extension.status)}</td>
-                                                        <td>${escapeHTML(extension.employee_remarks || "—")}</td>
-                                                    </tr>
-                                                `).join("")}
-                                            </tbody>
-                                        </table>
-                                    </div>
-                                `
-                            }
-
-                        </div>
-                    `;
-                }).join("")
+                        `;
+                    }).join("")
             }
         `;
 
     } catch (error) {
         console.error("Customer portal error:", error);
-        container.textContent = error.message;
+
+        container.textContent = isTamil
+            ? `வாடிக்கையாளர் கணக்கை ஏற்ற முடியவில்லை: ${error.message}`
+            : error.message;
     }
 }
 
@@ -867,6 +1474,7 @@ const translations = {
         reminders: "Reminders",
         portal: "Customer Portal"
     },
+
     ta: {
         dashboard: "முகப்பு",
         customers: "வாடிக்கையாளர்கள்",
@@ -878,23 +1486,62 @@ const translations = {
     }
 };
 
-document.getElementById("language-toggle").addEventListener("click", function () {
-    currentLanguage = currentLanguage === "en" ? "ta" : "en";
+// Apply the selected language
+function applyLanguage() {
 
+    // Translate sidebar navigation
     navLinks.forEach(link => {
         const section = link.dataset.section;
-        link.lastChild.textContent = " " + translations[currentLanguage][section];
+        const label = translations[currentLanguage][section];
+
+        if (label && link.lastChild) {
+            link.lastChild.textContent = " " + label;
+        }
     });
 
-    this.textContent = currentLanguage === "en" ? "EN / தமிழ்" : "தமிழ் / EN";
+    // Translate elements having data-en and data-ta attributes
+    document.querySelectorAll("[data-en][data-ta]").forEach(element => {
 
+        const translatedText =
+            currentLanguage === "en"
+                ? element.dataset.en
+                : element.dataset.ta;
+
+        if (
+            element.tagName === "INPUT" ||
+            element.tagName === "TEXTAREA"
+        ) {
+            element.placeholder = translatedText;
+        } else {
+            element.textContent = translatedText;
+        }
+    });
+
+    // Update language button
+    const languageButton = document.getElementById("language-toggle");
+
+    languageButton.textContent =
+        currentLanguage === "en" ? "EN / தமிழ்" : "தமிழ் / EN";
+
+    // Update breadcrumb
     const activeLink = document.querySelector(".nav-link.active");
 
     if (activeLink) {
         const section = activeLink.dataset.section;
-        document.getElementById("page-name").textContent =
-            translations[currentLanguage][section];
+        const pageName = document.getElementById("page-name");
+
+        if (pageName) {
+            pageName.textContent = translations[currentLanguage][section];
+        }
     }
+}
+
+// Language toggle event
+document.getElementById("language-toggle").addEventListener("click", function () {
+
+    currentLanguage = currentLanguage === "en" ? "ta" : "en";
+
+    applyLanguage();
 });
 
 // Initial page load
@@ -907,8 +1554,13 @@ document.addEventListener("DOMContentLoaded", function () {
 });
 console.log("FINTRACK JAVASCRIPT FINISHED");
 
+
+// CUSTOMER REGISTRATION - ENGLISH / TAMIL
+
 async function submitCustomer(event) {
     event.preventDefault();
+
+    const isTamil = currentLanguage === "ta";
 
     const customerData = {
         name: document.getElementById("customer-name").value.trim(),
@@ -920,9 +1572,37 @@ async function submitCustomer(event) {
     const message = document.getElementById("customer-message");
     const submitButton = event.target.querySelector('button[type="submit"]');
 
+    const buttonText = isTamil
+        ? "வாடிக்கையாளரைப் பதிவு செய்யவும்"
+        : "Register Customer";
+
+    const messages = {
+        registering: isTamil
+            ? "பதிவு செய்யப்படுகிறது..."
+            : "Registering...",
+
+        success: isTamil
+            ? "வாடிக்கையாளர் வெற்றிகரமாகப் பதிவு செய்யப்பட்டார்!"
+            : "Customer registered successfully!",
+
+        failure: isTamil
+            ? "வாடிக்கையாளரைப் பதிவு செய்ய முடியவில்லை."
+            : "Customer registration failed",
+
+        connectionError: isTamil
+            ? "சேவையகத்துடன் இணைக்க முடியவில்லை. மீண்டும் முயற்சிக்கவும்."
+            : "Could not connect to the server. Please try again.",
+
+        validationError: isTamil
+            ? "உள்ளிட்ட விவரங்களைச் சரிபார்க்கவும்."
+            : "Please check the entered details."
+    };
+
     try {
         submitButton.disabled = true;
-        submitButton.textContent = "Registering...";
+        submitButton.textContent = messages.registering;
+
+        message.textContent = "";
 
         const response = await fetch(`${API_URL}/customers/`, {
             method: "POST",
@@ -935,24 +1615,53 @@ async function submitCustomer(event) {
         const result = await response.json();
 
         if (!response.ok) {
-            throw new Error(result.detail || "Customer registration failed");
+            let errorMessage = messages.failure;
+
+            if (Array.isArray(result.detail)) {
+                errorMessage = messages.validationError;
+
+            } else if (typeof result.detail === "string") {
+                const errorTranslations = {
+                    "Customer already exists":
+                        "இந்த வாடிக்கையாளர் ஏற்கனவே பதிவு செய்யப்பட்டுள்ளார்.",
+
+                    "Customer not found":
+                        "வாடிக்கையாளர் கிடைக்கவில்லை."
+                };
+
+                errorMessage = isTamil
+                    ? (errorTranslations[result.detail] || result.detail)
+                    : result.detail;
+
+            }
+
+            throw new Error(errorMessage);
         }
 
-        message.textContent = "Customer registered successfully!";
+        // Display success message
+        message.textContent = messages.success;
         message.style.color = "green";
 
+        // Reset registration form
         document.getElementById("customer-form").reset();
 
+        // Refresh customer directory and dashboard
         await loadCustomers();
         await loadDashboard();
 
     } catch (error) {
-        message.textContent = error.message;
+        console.error("Customer registration error:", error);
+
+        message.textContent =
+            error instanceof TypeError
+                ? messages.connectionError
+                : error.message || messages.failure;
+
         message.style.color = "red";
 
     } finally {
         submitButton.disabled = false;
-        submitButton.textContent = "Register Customer";
+        submitButton.textContent = buttonText;
     }
 }
 
@@ -1092,8 +1801,12 @@ window.loadFinanceCustomers = loadFinanceCustomers;
 
 
 
+// FINANCE ACCOUNT CREATION - ENGLISH / TAMIL
+
 async function submitFinanceAccount(event) {
     event.preventDefault();
+
+    const isTamil = currentLanguage === "ta";
 
     const accountData = {
         customer_id: Number(document.getElementById("finance-customer").value),
@@ -1107,9 +1820,36 @@ async function submitFinanceAccount(event) {
     const message = document.getElementById("finance-message");
     const submitButton = event.target.querySelector('button[type="submit"]');
 
+    const messages = {
+        creating: isTamil
+            ? "உருவாக்கப்படுகிறது..."
+            : "Creating...",
+
+        success: isTamil
+            ? "நிதிக் கணக்கு வெற்றிகரமாக உருவாக்கப்பட்டது!"
+            : "Finance account created successfully!",
+
+        failure: isTamil
+            ? "நிதிக் கணக்கை உருவாக்க முடியவில்லை."
+            : "Finance account creation failed",
+
+        connectionError: isTamil
+            ? "சேவையகத்துடன் இணைக்க முடியவில்லை. மீண்டும் முயற்சிக்கவும்."
+            : "Could not connect to the server. Please try again.",
+
+        validationError: isTamil
+            ? "உள்ளிட்ட விவரங்களைச் சரிபார்க்கவும்."
+            : "Please check the entered details.",
+
+        button: isTamil
+            ? "நிதிக் கணக்கை உருவாக்கவும்"
+            : "Create Finance Account"
+    };
+
     try {
         submitButton.disabled = true;
-        submitButton.textContent = "Creating...";
+        submitButton.textContent = messages.creating;
+        message.textContent = "";
 
         const response = await fetch(`${API_URL}/finance/`, {
             method: "POST",
@@ -1122,24 +1862,43 @@ async function submitFinanceAccount(event) {
         const result = await response.json();
 
         if (!response.ok) {
-            throw new Error(result.detail || "Finance account creation failed");
+            let errorMessage = messages.failure;
+
+            if (Array.isArray(result.detail)) {
+                errorMessage = messages.validationError;
+            } else if (typeof result.detail === "string") {
+                errorMessage = isTamil
+                    ? messages.failure + " (" + result.detail + ")"
+                    : result.detail;
+            }
+
+            throw new Error(errorMessage);
         }
 
-        message.textContent = "Finance account created successfully!";
+        // Display success message
+        message.textContent = messages.success;
         message.style.color = "green";
 
+        // Reset form
         document.getElementById("finance-form").reset();
 
+        // Refresh finance accounts and dashboard
         await loadFinanceAccounts();
         await loadDashboard();
 
     } catch (error) {
-        message.textContent = error.message;
+        console.error("Finance account creation error:", error);
+
+        message.textContent =
+            error instanceof TypeError
+                ? messages.connectionError
+                : error.message || messages.failure;
+
         message.style.color = "red";
 
     } finally {
         submitButton.disabled = false;
-        submitButton.textContent = "Create Finance Account";
+        submitButton.textContent = messages.button;
     }
 }
 
@@ -1246,107 +2005,114 @@ function closeFinanceAccountDetails() {
 window.viewFinanceAccountDetails = viewFinanceAccountDetails;
 window.closeFinanceAccountDetails = closeFinanceAccountDetails;
 
-async function loadPaymentAccounts() {
-    const dropdown = document.getElementById("payment-account");
 
-    dropdown.innerHTML = `
-        <option value="">Loading finance accounts...</option>
-    `;
+
+async function loadPayments() {
+    const container = document.getElementById("payment-content");
+    const isTamil = currentLanguage === "ta";
+
+    container.textContent = isTamil
+        ? "கட்டண வரலாறு ஏற்றப்படுகிறது..."
+        : "Loading payments...";
 
     try {
-        const [accountResponse, customerResponse] = await Promise.all([
-            fetch(`${API_URL}/finance/`),
-            fetch(`${API_URL}/customers/`)
-        ]);
+        const response = await fetch(`${API_URL}/payments/`);
 
-        if (!accountResponse.ok || !customerResponse.ok) {
-            throw new Error("Could not load finance accounts");
+        if (!response.ok) {
+            throw new Error("Could not load payments");
         }
 
-        const accounts = await accountResponse.json();
-        const customers = await customerResponse.json();
+        const payments = await response.json();
 
-        if (!accounts.length) {
-            dropdown.innerHTML = `
-                <option value="">No finance accounts available</option>
-            `;
+        if (!payments.length) {
+            container.textContent = isTamil
+                ? "கட்டண விவரங்கள் எதுவும் இல்லை."
+                : "கட்டண விவரங்கள் எதுவும் இல்லை.";
             return;
         }
 
-        const customerMap = {};
+        const methodTranslations = {
+            "Cash": "ரொக்கம்",
+            "UPI": "UPI",
+            "Bank Transfer": "வங்கி பரிமாற்றம்"
+        };
 
-        customers.forEach(customer => {
-            customerMap[customer.id] = customer.name;
-        });
+        container.innerHTML = `
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>${isTamil ? "கட்டண எண்" : "Payment ID"}</th>
+                            <th>${isTamil ? "கணக்கு எண்" : "Account ID"}</th>
+                            <th>${isTamil ? "ரசீது" : "Receipt"}</th>
+                            <th>${isTamil ? "தொகை" : "Amount"}</th>
+                            <th>${isTamil ? "தேதி" : "Date"}</th>
+                            <th>${isTamil ? "செலுத்தும் முறை" : "Method"}</th>
+                            <th>${isTamil ? "செயல்" : "Action"}</th>
+                        </tr>
+                    </thead>
 
-        const options = await Promise.all(
-            accounts.map(async account => {
-                const customerName =
-                    customerMap[account.customer_id] || "Unknown Customer";
+                    <tbody>
+                        ${payments.map(payment => `
+                            <tr>
+                                <td>${payment.payment_id}</td>
 
-                try {
-                    const response = await fetch(
-                        `${API_URL}/finance/${account.id}/status`
-                    );
+                                <td>${payment.account_id}</td>
 
-                    if (!response.ok) {
-                        throw new Error("Could not load account balance");
-                    }
+                                <td>
+                                    ${escapeHTML(payment.receipt_number || "—")}
+                                </td>
 
-                    const status = await response.json();
-                    const balance = Number(status.remaining_balance);
-                    const paymentStatus = status.payment_status;
+                                <td>
+                                    <strong>
+                                        ${formatCurrency(payment.amount)}
+                                    </strong>
+                                </td>
 
-                    if (!Number.isFinite(balance)) {
-                        throw new Error("Invalid account balance");
-                    }
+                                <td>
+                                    ${escapeHTML(payment.payment_date)}
+                                </td>
 
-                    const isPaid = balance <= 0;
+                                <td>
+                                    ${escapeHTML(
+                                        isTamil
+                                            ? (methodTranslations[payment.payment_method] || payment.payment_method)
+                                            : payment.payment_method
+                                    )}
+                                </td>
 
-                    return `
-                        <option value="${account.id}" ${isPaid ? "disabled" : ""}>
-                            Account #${account.id} -
-                            ${escapeHTML(customerName)} -
-                            Balance: ${formatCurrency(balance)} -
-                            ${escapeHTML(paymentStatus)}
-                        </option>
-                    `;
-
-                } catch (error) {
-                    console.error(
-                        `Account ${account.id}:`,
-                        error
-                    );
-
-                    return `
-                        <option value="${account.id}" disabled>
-                            Account #${account.id} -
-                            ${escapeHTML(customerName)} -
-                            Balance unavailable
-                        </option>
-                    `;
-                }
-            })
-        );
-
-        dropdown.innerHTML = `
-            <option value="">Choose a finance account</option>
-            ${options.join("")}
+                                <td>
+                                    <button
+                                        type="button"
+                                        class="primary-btn"
+                                        onclick="downloadPaymentReceipt(${payment.payment_id})">
+                                        ${isTamil
+                                            ? "PDF பதிவிறக்கவும்"
+                                            : "Download PDF"}
+                                    </button>
+                                </td>
+                            </tr>
+                        `).join("")}
+                    </tbody>
+                </table>
+            </div>
         `;
 
     } catch (error) {
-        console.error("Payment account loading error:", error);
-
-        dropdown.innerHTML = `
-            <option value="">Unable to load finance accounts</option>
-        `;
+        console.error("Payment loading error:", error);
+        container.textContent = error.message;
     }
 }
 
-window.loadPaymentAccounts = loadPaymentAccounts;
+
+
+
+// PAYMENT SUBMISSION - ENGLISH / TAMIL
 
 async function submitPayment(event) {
     event.preventDefault();
+
+    const isTamil = currentLanguage === "ta";
 
     const message = document.getElementById("payment-message");
     const submitButton = event.target.querySelector(
@@ -1368,15 +2134,77 @@ async function submitPayment(event) {
             document.getElementById("payment-notes").value.trim() || null
     };
 
-    if (!paymentData.account_id || paymentData.amount <= 0) {
-        message.textContent = "Please select an account and enter a valid amount.";
+    const messages = {
+        selectAccount: isTamil
+            ? "நிதிக் கணக்கைத் தேர்ந்தெடுத்து சரியான தொகையை உள்ளிடவும்."
+            : "Please select an account and enter a valid amount.",
+
+        recording: isTamil
+            ? "கட்டணம் பதிவு செய்யப்படுகிறது..."
+            : "Recording Payment...",
+
+        success: isTamil
+            ? "கட்டணம் வெற்றிகரமாகப் பதிவு செய்யப்பட்டது!"
+            : "Payment recorded successfully!",
+
+        failure: isTamil
+            ? "கட்டணத்தைப் பதிவு செய்ய முடியவில்லை."
+            : "Payment recording failed",
+
+        connectionError: isTamil
+            ? "சேவையகத்துடன் இணைக்க முடியவில்லை. மீண்டும் முயற்சிக்கவும்."
+            : "Could not connect to the server. Please try again.",
+
+        button: isTamil
+            ? "கட்டணத்தைப் பதிவு செய்யவும்"
+            : "Record Payment",
+
+        receipt: isTamil
+            ? "ரசீது எண்"
+            : "Receipt"
+    };
+
+    // Validate payment details
+    if (
+        !paymentData.account_id ||
+        !Number.isFinite(paymentData.amount) ||
+        paymentData.amount <= 0 ||
+        !paymentData.payment_date ||
+        !paymentData.payment_method
+    ) {
+        message.textContent = messages.selectAccount;
         message.style.color = "red";
         return;
     }
 
+    // Translate known backend errors
+    function translatePaymentError(errorText) {
+        const errorTranslations = {
+            "Payment exceeds remaining balance":
+                "செலுத்த வேண்டிய மீதித் தொகையை விட கட்டணம் அதிகமாக உள்ளது.",
+
+            "Payment amount must be greater than zero":
+                "கட்டணத் தொகை பூஜ்ஜியத்தை விட அதிகமாக இருக்க வேண்டும்.",
+
+            "Finance account not found":
+                "நிதிக் கணக்கு கிடைக்கவில்லை.",
+
+            "Invalid payment method":
+                "தவறான கட்டண முறை.",
+
+            "Payment recording failed":
+                "கட்டணத்தைப் பதிவு செய்ய முடியவில்லை."
+        };
+
+        return isTamil
+            ? (errorTranslations[errorText] || errorText)
+            : errorText;
+    }
+
     try {
         submitButton.disabled = true;
-        submitButton.textContent = "Recording Payment...";
+        submitButton.textContent = messages.recording;
+        message.textContent = "";
 
         const response = await fetch(`${API_URL}/payments/`, {
             method: "POST",
@@ -1386,48 +2214,73 @@ async function submitPayment(event) {
             body: JSON.stringify(paymentData)
         });
 
-        
-const result = await response.json();
+        const result = await response.json();
 
-if (!response.ok) {
-    console.error("Payment API error:", result);
+        if (!response.ok) {
+            console.error("Payment API error:", result);
 
-    let errorMessage = "Payment recording failed";
+            let errorMessage = messages.failure;
 
-    if (Array.isArray(result.detail)) {
-        errorMessage = result.detail.map(item => {
-            const field = item.loc?.slice(1).join(".") || "Field";
-            return `${field}: ${item.msg}`;
-        }).join("; ");
-    } else if (typeof result.detail === "string") {
-        errorMessage = result.detail;
-    } else if (result.detail) {
-        errorMessage = JSON.stringify(result.detail);
-    }
+            if (Array.isArray(result.detail)) {
+                errorMessage = result.detail.map(item => {
+                    const field = item.loc?.slice(1).join(".") || "Field";
 
-    throw new Error(errorMessage);
-}
+                    const fieldTranslations = {
+                        account_id: "நிதிக் கணக்கு எண்",
+                        amount: "கட்டணத் தொகை",
+                        payment_date: "கட்டண தேதி",
+                        payment_method: "கட்டண முறை",
+                        reference_number: "பரிவர்த்தனை குறிப்பு எண்",
+                        notes: "குறிப்புகள்"
+                    };
 
+                    const fieldName = isTamil
+                        ? (fieldTranslations[field] || field)
+                        : field;
 
+                    return `${fieldName}: ${item.msg}`;
+                }).join("; ");
+
+            } else if (typeof result.detail === "string") {
+                errorMessage = translatePaymentError(result.detail);
+
+            } else if (result.detail) {
+                errorMessage = JSON.stringify(result.detail);
+            }
+
+            throw new Error(errorMessage);
+        }
+
+        // Display successful payment message
         message.textContent =
-            `Payment recorded successfully! Receipt: ${result.receipt_number}`;
+            `${messages.success} ${messages.receipt}: ${result.receipt_number}`;
 
         message.style.color = "green";
 
+        // Reset payment form
         document.getElementById("payment-form").reset();
 
-        // Refresh payment and finance information
+        // Refresh payment and account information
         await loadPayments();
         await loadPaymentAccounts();
         await loadDashboard();
 
     } catch (error) {
-        message.textContent = error.message;
+        console.error("Payment submission error:", error);
+
+        message.textContent =
+            error instanceof TypeError
+                ? messages.connectionError
+                : error.message || messages.failure;
+
         message.style.color = "red";
 
     } finally {
         submitButton.disabled = false;
-        submitButton.textContent = "Record Payment";
+        submitButton.textContent =
+            currentLanguage === "ta"
+                ? "கட்டணத்தைப் பதிவு செய்யவும்"
+                : "Record Payment";
     }
 }
 
@@ -1448,83 +2301,73 @@ function downloadPaymentReceipt(paymentId) {
 window.downloadPaymentReceipt = downloadPaymentReceipt;
 
 
-async function decideExtension(requestId, decision) {
+// MARK REMINDER AS SENT - ENGLISH / TAMIL
 
-    const remarks = prompt(
-        `Enter employee remarks for ${decision} decision (minimum 3 characters):`
+async function markReminderAsSent(reminderId) {
+
+    const isTamil = currentLanguage === "ta";
+
+    const confirmed = confirm(
+        isTamil
+            ? "இந்த நினைவூட்டலை அனுப்பியதாகக் குறிக்க விரும்புகிறீர்களா?"
+            : "Are you sure you want to mark this reminder as sent?"
     );
 
-    if (remarks === null) {
-        return;
-    }
-
-    if (remarks.trim().length < 3) {
-        alert("Employee remarks must contain at least 3 characters.");
-        return;
-    }
-
-    const action = decision.toLowerCase();
+    if (!confirmed) return;
 
     try {
         const response = await fetch(
-            `${API_URL}/extensions/${requestId}/${action}`,
+            `${API_URL}/reminders/${reminderId}/send`,
             {
-                method: "PUT",
-                headers: {
-                    "Content-Type": "application/json"
-                },
-                body: JSON.stringify({
-                    employee_remarks: remarks.trim()
-                })
+                method: "PUT"
             }
         );
 
         const result = await response.json();
 
         if (!response.ok) {
-            let errorMessage = "Extension decision failed";
+            const errorTranslations = {
+                "Reminder not found":
+                    "நினைவூட்டல் கிடைக்கவில்லை.",
 
-            if (typeof result.detail === "string") {
-                errorMessage = result.detail;
-            } else if (result.detail) {
-                errorMessage = JSON.stringify(result.detail);
-            }
+                "Reminder has already been marked as sent":
+                    "இந்த நினைவூட்டல் ஏற்கனவே அனுப்பப்பட்டதாகக் குறிக்கப்பட்டுள்ளது."
+            };
+
+            const errorMessage =
+                typeof result.detail === "string"
+                    ? (isTamil
+                        ? errorTranslations[result.detail] || result.detail
+                        : result.detail)
+                    : "Reminder update failed";
 
             throw new Error(errorMessage);
         }
 
-        alert(result.message);
+        alert(
+            isTamil
+                ? "நினைவூட்டல் வெற்றிகரமாக அனுப்பப்பட்டதாகக் குறிக்கப்பட்டது!"
+                : "Reminder marked as sent successfully!"
+        );
 
-        // Refresh extension requests
-        await loadExtensions();
-
-        // Refresh dashboard information
+        await loadReminders();
         await loadDashboard();
 
-        // An approval changes the account due date
-        if (decision === "approve") {
-            await loadFinanceAccounts();
-        }
-
     } catch (error) {
-        console.error("Extension decision error:", error);
-        alert(error.message);
+        console.error("Reminder update error:", error);
+
+        alert(
+            isTamil
+                ? error.message || "நினைவூட்டலைப் புதுப்பிக்க முடியவில்லை."
+                : error.message
+        );
     }
 }
 
-function approveExtension(requestId) {
-    decideExtension(requestId, "approve");
-}
-
-function rejectExtension(requestId) {
-    decideExtension(requestId, "reject");
-}
-
-window.approveExtension = approveExtension;
-window.rejectExtension = rejectExtension;
-
-
+window.markReminderAsSent = markReminderAsSent;
 async function generateReminders(type) {
+
+    const isTamil = currentLanguage === "ta";
 
     try {
         const response = await fetch(
@@ -1545,10 +2388,15 @@ async function generateReminders(type) {
         }
 
         alert(
-            `${result.message}\nReminders created: ${result.total_reminders_created}`
+            isTamil
+                ? `நினைவூட்டல்கள் உருவாக்கப்பட்டன!\nஉருவாக்கப்பட்ட நினைவூட்டல்கள்: ${result.total_reminders_created}`
+                : `${result.message}\nReminders created: ${result.total_reminders_created}`
         );
 
+        // Refresh reminders
         await loadReminders();
+
+        // Refresh dashboard
         await loadDashboard();
 
     } catch (error) {
@@ -1558,11 +2406,14 @@ async function generateReminders(type) {
 }
 
 window.generateReminders = generateReminders;
-
 async function markReminderAsSent(reminderId) {
 
+    const isTamil = currentLanguage === "ta";
+
     const confirmed = confirm(
-        "Are you sure you want to mark this reminder as sent?"
+        isTamil
+            ? "இந்த நினைவூட்டல் அனுப்பப்பட்டதாகக் குறிக்க விரும்புகிறீர்களா?"
+            : "Are you sure you want to mark this reminder as sent?"
     );
 
     if (!confirmed) return;
@@ -1585,9 +2436,16 @@ async function markReminderAsSent(reminderId) {
             );
         }
 
-        alert(result.message);
+        alert(
+            isTamil
+                ? "நினைவூட்டல் வெற்றிகரமாக அனுப்பப்பட்டதாகக் குறிக்கப்பட்டது."
+                : result.message
+        );
 
+        // Refresh reminders
         await loadReminders();
+
+        // Refresh dashboard
         await loadDashboard();
 
     } catch (error) {
@@ -1597,3 +2455,130 @@ async function markReminderAsSent(reminderId) {
 }
 
 window.markReminderAsSent = markReminderAsSent;
+// LOAD FINANCE ACCOUNTS FOR PAYMENT FORM
+
+async function loadPaymentAccounts() {
+    const dropdown = document.getElementById("payment-account");
+    const isTamil = currentLanguage === "ta";
+
+    if (!dropdown) {
+        console.error("Payment account dropdown not found.");
+        return;
+    }
+
+    dropdown.innerHTML = `
+        <option value="">
+            ${isTamil
+                ? "நிதிக் கணக்கைத் தேர்ந்தெடுக்கவும்"
+                : "Choose a finance account"}
+        </option>
+    `;
+
+    try {
+        const [accountResponse, customerResponse] = await Promise.all([
+            fetch(`${API_URL}/finance/`),
+            fetch(`${API_URL}/customers/`)
+        ]);
+
+        if (!accountResponse.ok || !customerResponse.ok) {
+            throw new Error("Could not load finance accounts.");
+        }
+
+        const accounts = await accountResponse.json();
+        const customers = await customerResponse.json();
+
+        if (!accounts.length) {
+            dropdown.innerHTML = `
+                <option value="">
+                    ${isTamil
+                        ? "நிதிக் கணக்குகள் எதுவும் இல்லை"
+                        : "No finance accounts available"}
+                </option>
+            `;
+            return;
+        }
+
+        const customerMap = {};
+
+        customers.forEach(customer => {
+            customerMap[customer.id] = customer.name;
+        });
+
+        const statusTranslations = {
+            "Pending": "நிலுவையில்",
+            "Partially Paid": "பகுதியளவு செலுத்தப்பட்டது",
+            "Overdue": "காலாவதியானது",
+            "Paid": "முழுமையாக செலுத்தப்பட்டது"
+        };
+
+        const options = await Promise.all(
+            accounts.map(async account => {
+                const customerName =
+                    customerMap[account.customer_id] || "Unknown Customer";
+
+                const statusResponse = await fetch(
+                    `${API_URL}/finance/${account.id}/status`
+                );
+
+                if (!statusResponse.ok) {
+                    return `
+                        <option value="${account.id}" disabled>
+                            ${isTamil
+                                ? `கணக்கு #${account.id} - மீதித் தொகை கிடைக்கவில்லை`
+                                : `Account #${account.id} - Balance unavailable`}
+                        </option>
+                    `;
+                }
+
+                const status = await statusResponse.json();
+                const balance = Number(status.remaining_balance);
+
+                if (!Number.isFinite(balance)) {
+                    return "";
+                }
+
+                const paymentStatus =
+                    status.payment_status || "Unknown";
+
+                const displayStatus = isTamil
+                    ? (statusTranslations[paymentStatus] || paymentStatus)
+                    : paymentStatus;
+
+                const label = isTamil
+                    ? `கணக்கு #${account.id} - ${customerName} - மீதித் தொகை: ${formatCurrency(balance)} - ${displayStatus}`
+                    : `Account #${account.id} - ${customerName} - Balance: ${formatCurrency(balance)} - ${displayStatus}`;
+
+                return `
+                    <option
+                        value="${account.id}"
+                        ${balance <= 0 ? "disabled" : ""}>
+                        ${escapeHTML(label)}
+                    </option>
+                `;
+            })
+        );
+
+        dropdown.innerHTML = `
+            <option value="">
+                ${isTamil
+                    ? "நிதிக் கணக்கைத் தேர்ந்தெடுக்கவும்"
+                    : "Choose a finance account"}
+            </option>
+
+            ${options.join("")}
+        `;
+
+    } catch (error) {
+        console.error("Payment account loading error:", error);
+
+        dropdown.innerHTML = `
+            <option value="">
+                ${isTamil
+                    ? "கணக்குகளை ஏற்ற முடியவில்லை"
+                    : "Unable to load finance accounts"}
+            </option>
+        `;
+    }
+}
+
+window.loadPaymentAccounts = loadPaymentAccounts;
