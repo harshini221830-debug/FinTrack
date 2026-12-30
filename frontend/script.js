@@ -2582,3 +2582,139 @@ async function loadPaymentAccounts() {
 }
 
 window.loadPaymentAccounts = loadPaymentAccounts;
+
+// PHASE 17 - PROFESSIONAL PDF REPORT DOWNLOADS
+
+async function downloadReportPDF(endpoint, fileName) {
+    const isTamil = currentLanguage === "ta";
+    const message = document.getElementById("report-message");
+
+    try {
+        if (message) {
+            message.textContent = isTamil
+                ? "PDF அறிக்கை உருவாக்கப்படுகிறது..."
+                : "Generating PDF report...";
+            message.style.color = "#2563eb";
+        }
+
+        const response = await fetch(`${API_URL}${endpoint}`);
+
+        if (!response.ok) {
+            let errorMessage = "Could not generate PDF report.";
+
+            try {
+                const errorData = await response.json();
+                errorMessage =
+                    errorData.detail || errorMessage;
+            } catch {
+                // Keep the default error message.
+            }
+
+            throw new Error(errorMessage);
+        }
+
+        const pdfBlob = await response.blob();
+
+        if (pdfBlob.size === 0) {
+            throw new Error("The generated PDF is empty.");
+        }
+
+        const pdfURL = URL.createObjectURL(pdfBlob);
+
+        const downloadLink = document.createElement("a");
+        downloadLink.href = pdfURL;
+        downloadLink.download = fileName;
+
+        document.body.appendChild(downloadLink);
+        downloadLink.click();
+        downloadLink.remove();
+
+        URL.revokeObjectURL(pdfURL);
+
+        if (message) {
+            message.textContent = isTamil
+                ? "PDF அறிக்கை வெற்றிகரமாக பதிவிறக்கம் செய்யப்பட்டது!"
+                : "PDF report downloaded successfully!";
+            message.style.color = "green";
+        }
+
+    } catch (error) {
+        console.error("PDF report download error:", error);
+
+        if (message) {
+            message.textContent = error.message;
+            message.style.color = "red";
+        } else {
+            alert(error.message);
+        }
+    }
+}
+
+
+// Financial Summary PDF
+async function downloadReport(type) {
+    const reports = {
+        summary: {
+            endpoint: "/reports/summary/pdf",
+            fileName: "FinTrack_Financial_Summary.pdf"
+        },
+
+        payments: {
+            endpoint: "/reports/payments/pdf",
+            fileName: "FinTrack_Payment_History.pdf"
+        },
+
+        overdue: {
+            endpoint: "/reports/overdue/pdf",
+            fileName: "FinTrack_Overdue_Accounts.pdf"
+        }
+    };
+
+    const report = reports[type];
+
+    if (!report) {
+        alert("Invalid report type.");
+        return;
+    }
+
+    await downloadReportPDF(
+        report.endpoint,
+        report.fileName
+    );
+}
+
+
+// Customer-wise Financial PDF
+async function downloadCustomerReport() {
+    const isTamil = currentLanguage === "ta";
+
+    const customerInput =
+        document.getElementById("report-customer-id");
+
+    if (!customerInput) {
+        alert("Customer ID input was not found.");
+        return;
+    }
+
+    const customerId = customerInput.value.trim();
+
+    if (!customerId || !/^[1-9]\d*$/.test(customerId)) {
+        alert(
+            isTamil
+                ? "சரியான வாடிக்கையாளர் எண்ணை உள்ளிடவும்."
+                : "Please enter a valid Customer ID."
+        );
+        return;
+    }
+
+    await downloadReportPDF(
+        `/reports/customer/${encodeURIComponent(customerId)}/pdf`,
+        `FinTrack_Customer_${customerId}_Report.pdf`
+    );
+}
+
+
+// Make functions available to HTML buttons
+window.downloadReport = downloadReport;
+window.downloadCustomerReport = downloadCustomerReport;
+window.loadPaymentAccounts = loadPaymentAccounts;

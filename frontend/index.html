@@ -28,6 +28,7 @@
         <div class="sidebar-label">MAIN MENU</div>
 
         <nav class="navigation">
+
             <a href="#" class="nav-link active" data-section="dashboard">
                 <span>◈</span> Dashboard
             </a>
@@ -52,14 +53,24 @@
                 <span>◷</span> Reminders
             </a>
 
+            <!-- REPORTS NAVIGATION -->
+            <a href="#" class="nav-link" data-section="reports">
+                <span>▧</span>
+                <span data-en="Reports & Analytics" data-ta="அறிக்கைகள் மற்றும் பகுப்பாய்வு">
+                    Reports & Analytics
+                </span>
+            </a>
+
             <div class="sidebar-label">CUSTOMER SERVICES</div>
 
             <a href="#" class="nav-link" data-section="portal">
                 <span>♧</span> Customer Portal
             </a>
+
         </nav>
 
         <div class="sidebar-bottom">
+
             <div class="support-card">
                 <div class="support-icon">✦</div>
                 <h4>Need assistance?</h4>
@@ -74,6 +85,7 @@
                 </div>
                 <span>•••</span>
             </div>
+
         </div>
 
     </aside>
@@ -107,928 +119,660 @@
 
         </header>
 
-        
-<!-- DASHBOARD SECTION -->
-<section class="page-section active" id="dashboard">
+        <!-- DASHBOARD SECTION -->
+        <section class="page-section active" id="dashboard">
 
-    <!-- WELCOME SECTION -->
-    <div class="welcome-section">
-        <div>
-            <span class="eyebrow"
-                data-en="OVERVIEW"
-                data-ta="மேலோட்டம்">
-                OVERVIEW
-            </span>
-
-            <h1>
-                <span
-                    data-en="Good day, Administrator"
-                    data-ta="வணக்கம், நிர்வாகி">
-                    Good day, Administrator
-                </span>
-                ✦
-            </h1>
-
-            <p
-                data-en="Here's what's happening with your finance business today."
-                data-ta="உங்கள் நிதி வணிகத்தின் இன்றைய நிலவரம் இதோ.">
-                Here's what's happening with your finance business today.
-            </p>
-        </div>
-
-        <button class="primary-btn" onclick="loadDashboard()">
-            ↻
-            <span
-                data-en="Refresh Data"
-                data-ta="தரவைப் புதுப்பிக்கவும்">
-                Refresh Data
-            </span>
-        </button>
-    </div>
-
-    <!-- STAT CARDS -->
-    <div class="stats-grid">
-
-        <!-- TOTAL CUSTOMERS -->
-        <div class="stat-card">
-            <div class="stat-top">
-                <span
-                    data-en="Total Customers"
-                    data-ta="மொத்த வாடிக்கையாளர்கள்">
-                    Total Customers
-                </span>
-
-                <div class="stat-icon blue">♙</div>
-            </div>
-
-            <h2 id="total-customers">--</h2>
-
-            <p
-                data-en="Registered customers"
-                data-ta="பதிவு செய்யப்பட்ட வாடிக்கையாளர்கள்">
-                Registered customers
-            </p>
-        </div>
-
-        <!-- FINANCE ACCOUNTS -->
-        <div class="stat-card">
-            <div class="stat-top">
-                <span
-                    data-en="Finance Accounts"
-                    data-ta="நிதி கணக்குகள்">
-                    Finance Accounts
-                </span>
-
-                <div class="stat-icon purple">▤</div>
-            </div>
-
-            <h2 id="total-accounts">--</h2>
-
-            <p
-                data-en="Total active and registered accounts"
-                data-ta="மொத்த செயல்பாட்டில் உள்ள மற்றும் பதிவு செய்யப்பட்ட கணக்குகள்">
-                Total active and registered accounts
-            </p>
-        </div>
-
-        <!-- PAYMENTS COLLECTED -->
-        <div class="stat-card">
-            <div class="stat-top">
-                <span
-                    data-en="Payments Collected"
-                    data-ta="பெறப்பட்ட பணம்">
-                    Payments Collected
-                </span>
-
-                <div class="stat-icon green">₹</div>
-            </div>
-
-            <h2 id="total-payments">--</h2>
-
-            <p
-                data-en="Total payment collection"
-                data-ta="மொத்தமாக வசூலிக்கப்பட்ட தொகை">
-                Total payment collection
-            </p>
-        </div>
-
-        <!-- PENDING BALANCE -->
-        <div class="stat-card">
-            <div class="stat-top">
-                <span
-                    data-en="Pending Balance"
-                    data-ta="நிலுவைத் தொகை">
-                    Pending Balance
-                </span>
-
-                <div class="stat-icon orange">◷</div>
-            </div>
-
-            <h2 id="pending-balance">--</h2>
-
-            <p
-                data-en="Outstanding repayment amount"
-                data-ta="செலுத்த வேண்டிய மீதித் தொகை">
-                Outstanding repayment amount
-            </p>
-        </div>
-
-    </div>
-
-    <!-- LOWER DASHBOARD -->
-    <div class="dashboard-grid">
-
-        <!-- RECENT TRANSACTIONS -->
-        <div class="panel recent-panel">
-
-            <div class="panel-heading">
+            <div class="welcome-section">
                 <div>
-                    <h3
-                        data-en="Recent Transactions"
-                        data-ta="சமீபத்திய பரிவர்த்தனைகள்">
-                        Recent Transactions
-                    </h3>
+                    <span class="eyebrow"
+                        data-en="OVERVIEW"
+                        data-ta="மேலோட்டம்">
+                        OVERVIEW
+                    </span>
+
+                    <h1>
+                        <span data-en="Good day, Administrator"
+                              data-ta="வணக்கம், நிர்வாகி">
+                            Good day, Administrator
+                        </span>
+                        ✦
+                    </h1>
 
                     <p
-                        data-en="Latest customer payments"
-                        data-ta="சமீபத்திய வாடிக்கையாளர் பணப்பரிவர்த்தனைகள்">
-                        Latest customer payments
+                        data-en="Here's what's happening with your finance business today."
+                        data-ta="உங்கள் நிதி வணிகத்தின் இன்றைய நிலவரம் இதோ.">
+                        Here's what's happening with your finance business today.
                     </p>
                 </div>
 
-                <button
-                    class="text-btn"
-                    onclick="showSection('payments')">
-
-                    <span
-                        data-en="View all"
-                        data-ta="அனைத்தையும் காண்க">
-                        View all
+                <button class="primary-btn" onclick="loadDashboard()">
+                    ↻
+                    <span data-en="Refresh Data" data-ta="தரவைப் புதுப்பிக்கவும்">
+                        Refresh Data
                     </span>
-                    →
                 </button>
             </div>
 
-            <div class="table-container">
-                <table>
-                    <thead>
-                        <tr>
-                            <th
-                                data-en="Customer"
-                                data-ta="வாடிக்கையாளர்">
-                                Customer
-                            </th>
+            <!-- STAT CARDS -->
+            <div class="stats-grid">
 
-                            <th
-                                data-en="Receipt"
-                                data-ta="ரசீது">
-                                Receipt
-                            </th>
-
-                            <th
-                                data-en="Date"
-                                data-ta="தேதி">
-                                Date
-                            </th>
-
-                            <th
-                                data-en="Amount"
-                                data-ta="தொகை">
-                                Amount
-                            </th>
-                        </tr>
-                    </thead>
-
-                    <tbody id="recent-payments">
-                        <tr>
-                            <td colspan="4"
-                                data-en="Loading transactions..."
-                                data-ta="பரிவர்த்தனைகள் ஏற்றப்படுகின்றன...">
-                                Loading transactions...
-                            </td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
-
-        </div>
-
-        <!-- ACCOUNT OVERVIEW -->
-        <div class="panel overview-panel">
-
-            <div class="panel-heading">
-                <div>
-                    <h3
-                        data-en="Account Overview"
-                        data-ta="கணக்குகளின் மேலோட்டம்">
-                        Account Overview
-                    </h3>
-
-                    <p
-                        data-en="Finance portfolio summary"
-                        data-ta="நிதிக் கணக்குகளின் சுருக்கம்">
-                        Finance portfolio summary
+                <div class="stat-card">
+                    <div class="stat-top">
+                        <span data-en="Total Customers" data-ta="மொத்த வாடிக்கையாளர்கள்">
+                            Total Customers
+                        </span>
+                        <div class="stat-icon blue">♙</div>
+                    </div>
+                    <h2 id="total-customers">--</h2>
+                    <p data-en="Registered customers" data-ta="பதிவு செய்யப்பட்ட வாடிக்கையாளர்கள்">
+                        Registered customers
                     </p>
                 </div>
 
-                <div class="stat-icon green">◈</div>
+                <div class="stat-card">
+                    <div class="stat-top">
+                        <span data-en="Finance Accounts" data-ta="நிதி கணக்குகள்">
+                            Finance Accounts
+                        </span>
+                        <div class="stat-icon purple">▤</div>
+                    </div>
+                    <h2 id="total-accounts">--</h2>
+                    <p data-en="Total active and registered accounts"
+                       data-ta="மொத்த செயல்பாட்டில் உள்ள மற்றும் பதிவு செய்யப்பட்ட கணக்குகள்">
+                        Total active and registered accounts
+                    </p>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-top">
+                        <span data-en="Payments Collected" data-ta="பெறப்பட்ட பணம்">
+                            Payments Collected
+                        </span>
+                        <div class="stat-icon green">₹</div>
+                    </div>
+                    <h2 id="total-payments">--</h2>
+                    <p data-en="Total payment collection" data-ta="மொத்தமாக வசூலிக்கப்பட்ட தொகை">
+                        Total payment collection
+                    </p>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-top">
+                        <span data-en="Pending Balance" data-ta="நிலுவைத் தொகை">
+                            Pending Balance
+                        </span>
+                        <div class="stat-icon orange">◷</div>
+                    </div>
+                    <h2 id="pending-balance">--</h2>
+                    <p data-en="Outstanding repayment amount"
+                       data-ta="செலுத்த வேண்டிய மீதித் தொகை">
+                        Outstanding repayment amount
+                    </p>
+                </div>
+
             </div>
 
-            <div class="overview-item">
-                <span
-                    data-en="Total Principal"
-                    data-ta="மொத்த அசல் தொகை">
-                    Total Principal
+            <!-- LOWER DASHBOARD -->
+            <div class="dashboard-grid">
+
+                <div class="panel recent-panel">
+
+                    <div class="panel-heading">
+                        <div>
+                            <h3 data-en="Recent Transactions" data-ta="சமீபத்திய பரிவர்த்தனைகள்">
+                                Recent Transactions
+                            </h3>
+                            <p data-en="Latest customer payments" data-ta="சமீபத்திய வாடிக்கையாளர் பணப்பரிவர்த்தனைகள்">
+                                Latest customer payments
+                            </p>
+                        </div>
+
+                        <button class="text-btn" onclick="showSection('payments')">
+                            <span data-en="View all" data-ta="அனைத்தையும் காண்க">View all</span> →
+                        </button>
+                    </div>
+
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th data-en="Customer" data-ta="வாடிக்கையாளர்">Customer</th>
+                                    <th data-en="Receipt" data-ta="ரசீது">Receipt</th>
+                                    <th data-en="Date" data-ta="தேதி">Date</th>
+                                    <th data-en="Amount" data-ta="தொகை">Amount</th>
+                                </tr>
+                            </thead>
+
+                            <tbody id="recent-payments">
+                                <tr>
+                                    <td colspan="4"
+                                        data-en="Loading transactions..."
+                                        data-ta="பரிவர்த்தனைகள் ஏற்றப்படுகின்றன...">
+                                        Loading transactions...
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                </div>
+
+                <div class="panel overview-panel">
+
+                    <div class="panel-heading">
+                        <div>
+                            <h3 data-en="Account Overview" data-ta="கணக்குகளின் மேலோட்டம்">
+                                Account Overview
+                            </h3>
+                            <p data-en="Finance portfolio summary" data-ta="நிதிக் கணக்குகளின் சுருக்கம்">
+                                Finance portfolio summary
+                            </p>
+                        </div>
+                        <div class="stat-icon green">◈</div>
+                    </div>
+
+                    <div class="overview-item">
+                        <span data-en="Total Principal" data-ta="மொத்த அசல் தொகை">Total Principal</span>
+                        <strong id="total-principal">--</strong>
+                    </div>
+
+                    <div class="overview-item">
+                        <span data-en="Overdue Accounts" data-ta="காலாவதியான கணக்குகள்">Overdue Accounts</span>
+                        <strong class="danger-text" id="overdue-accounts">--</strong>
+                    </div>
+
+                    <div class="overview-item">
+                        <span data-en="Pending Extensions" data-ta="நிலுவையிலுள்ள கால நீட்டிப்புகள்">Pending Extensions</span>
+                        <strong id="pending-extensions">--</strong>
+                    </div>
+
+                    <div class="overview-item">
+                        <span data-en="Pending Reminders" data-ta="நிலுவையிலுள்ள நினைவூட்டல்கள்">Pending Reminders</span>
+                        <strong id="pending-reminders">--</strong>
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="footer">
+                <span data-en="© 2026 FinTrack. All rights reserved."
+                      data-ta="© 2026 FinTrack. அனைத்து உரிமைகளும் பாதுகாக்கப்பட்டவை.">
+                    © 2026 FinTrack. All rights reserved.
                 </span>
 
-                <strong id="total-principal">--</strong>
-            </div>
-
-            <div class="overview-item">
-                <span
-                    data-en="Overdue Accounts"
-                    data-ta="காலாவதியான கணக்குகள்">
-                    Overdue Accounts
+                <span data-en="Smart Finance Management System"
+                      data-ta="திறமையான நிதி மேலாண்மை அமைப்பு">
+                    Smart Finance Management System
                 </span>
-
-                <strong class="danger-text" id="overdue-accounts">--</strong>
             </div>
 
-            <div class="overview-item">
-                <span
-                    data-en="Pending Extensions"
-                    data-ta="நிலுவையிலுள்ள கால நீட்டிப்புகள்">
-                    Pending Extensions
-                </span>
+        </section>
 
-                <strong id="pending-extensions">--</strong>
+        <!-- CUSTOMERS SECTION -->
+        <section class="page-section" id="customers">
+
+            <div class="welcome-section">
+                <div>
+                    <span class="eyebrow" data-en="CUSTOMER MANAGEMENT" data-ta="வாடிக்கையாளர் மேலாண்மை">
+                        CUSTOMER MANAGEMENT
+                    </span>
+                    <h1 data-en="Customer Management" data-ta="வாடிக்கையாளர் மேலாண்மை">
+                        Customer Management
+                    </h1>
+                    <p data-en="Register and manage your finance customers."
+                       data-ta="உங்கள் நிதி வாடிக்கையாளர்களைப் பதிவு செய்து நிர்வகிக்கவும்.">
+                        Register and manage your finance customers.
+                    </p>
+                </div>
             </div>
 
-            <div class="overview-item">
-                <span
-                    data-en="Pending Reminders"
-                    data-ta="நிலுவையிலுள்ள நினைவூட்டல்கள்">
-                    Pending Reminders
-                </span>
+            <div class="panel">
+                <h3 data-en="+ Register New Customer" data-ta="+ புதிய வாடிக்கையாளரைப் பதிவு செய்யவும்">
+                    + Register New Customer
+                </h3>
 
-                <strong id="pending-reminders">--</strong>
+                <form id="customer-form" onsubmit="submitCustomer(event)">
+
+                    <div class="form-group">
+                        <label for="customer-name" data-en="Customer Name" data-ta="வாடிக்கையாளர் பெயர்">Customer Name</label>
+                        <input type="text" id="customer-name"
+                            placeholder="Enter full name"
+                            data-en="Enter full name" data-ta="முழுப் பெயரை உள்ளிடவும்"
+                            required maxlength="100">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="customer-phone" data-en="Phone Number" data-ta="தொலைபேசி எண்">Phone Number</label>
+                        <input type="tel" id="customer-phone"
+                            placeholder="Enter 10-digit phone number"
+                            data-en="Enter 10-digit phone number"
+                            data-ta="10 இலக்க தொலைபேசி எண்ணை உள்ளிடவும்"
+                            pattern="[0-9]{10}" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="customer-email" data-en="Email Address" data-ta="மின்னஞ்சல் முகவரி">Email Address</label>
+                        <input type="email" id="customer-email"
+                            placeholder="Enter email address"
+                            data-en="Enter email address"
+                            data-ta="மின்னஞ்சல் முகவரியை உள்ளிடவும்">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="customer-address" data-en="Address" data-ta="முகவரி">Address</label>
+                        <textarea id="customer-address"
+                            placeholder="Enter customer address"
+                            data-en="Enter customer address"
+                            data-ta="வாடிக்கையாளர் முகவரியை உள்ளிடவும்"
+                            rows="3"></textarea>
+                    </div>
+
+                    <button type="submit" class="primary-btn"
+                        data-en="Register Customer" data-ta="வாடிக்கையாளரைப் பதிவு செய்யவும்">
+                        Register Customer
+                    </button>
+
+                    <p id="customer-message"></p>
+                </form>
             </div>
 
-        </div>
+            <div class="panel">
+                <h3 data-en="Customer Directory" data-ta="வாடிக்கையாளர் பட்டியல்">Customer Directory</h3>
 
-    </div>
+                <div class="search-box">
+                    <input type="text" id="customer-search"
+                        placeholder="Search by customer name or phone number..."
+                        data-en="Search by customer name or phone number..."
+                        data-ta="வாடிக்கையாளர் பெயர் அல்லது தொலைபேசி எண்ணைத் தேடவும்..."
+                        oninput="searchCustomers()">
+                </div>
 
-    <!-- FOOTER -->
-    <div class="footer">
-        <span
-            data-en="© 2026 FinTrack. All rights reserved."
-            data-ta="© 2026 FinTrack. அனைத்து உரிமைகளும் பாதுகாக்கப்பட்டவை.">
-            © 2026 FinTrack. All rights reserved.
-        </span>
-
-        <span
-            data-en="Smart Finance Management System"
-            data-ta="திறமையான நிதி மேலாண்மை அமைப்பு">
-            Smart Finance Management System
-        </span>
-    </div>
-
-</section>
-
-
-        <!-- OTHER SECTIONS -->
-        
-<!-- CUSTOMERS SECTION -->
-
-<!-- CUSTOMERS SECTION -->
-<section class="page-section" id="customers">
-
-    <div class="welcome-section">
-        <div>
-            <span class="eyebrow"
-                data-en="CUSTOMER MANAGEMENT"
-                data-ta="வாடிக்கையாளர் மேலாண்மை">
-                CUSTOMER MANAGEMENT
-            </span>
-
-            <h1
-                data-en="Customer Management"
-                data-ta="வாடிக்கையாளர் மேலாண்மை">
-                Customer Management
-            </h1>
-
-            <p
-                data-en="Register and manage your finance customers."
-                data-ta="உங்கள் நிதி வாடிக்கையாளர்களைப் பதிவு செய்து நிர்வகிக்கவும்.">
-                Register and manage your finance customers.
-            </p>
-        </div>
-    </div>
-
-    <!-- CUSTOMER REGISTRATION -->
-    <div class="panel">
-        <h3
-            data-en="+ Register New Customer"
-            data-ta="+ புதிய வாடிக்கையாளரைப் பதிவு செய்யவும்">
-            + Register New Customer
-        </h3>
-
-        <form id="customer-form" onsubmit="submitCustomer(event)">
-
-            <div class="form-group">
-                <label for="customer-name"
-                    data-en="Customer Name"
-                    data-ta="வாடிக்கையாளர் பெயர்">
-                    Customer Name
-                </label>
-
-                <input
-                    type="text"
-                    id="customer-name"
-                    placeholder="Enter full name"
-                    data-en="Enter full name"
-                    data-ta="முழுப் பெயரை உள்ளிடவும்"
-                    required
-                    maxlength="100">
+                <div id="customer-content">
+                    Customer information will appear here.
+                </div>
             </div>
 
-            <div class="form-group">
-                <label for="customer-phone"
-                    data-en="Phone Number"
-                    data-ta="தொலைபேசி எண்">
-                    Phone Number
-                </label>
+        </section>
 
-                <input
-                    type="tel"
-                    id="customer-phone"
-                    placeholder="Enter 10-digit phone number"
-                    data-en="Enter 10-digit phone number"
-                    data-ta="10 இலக்க தொலைபேசி எண்ணை உள்ளிடவும்"
-                    pattern="[0-9]{10}"
-                    required>
+        <!-- FINANCE ACCOUNTS SECTION -->
+        <section class="page-section" id="finance">
+
+            <div class="welcome-section">
+                <div>
+                    <span class="eyebrow" data-en="FINANCE MANAGEMENT" data-ta="நிதி மேலாண்மை">FINANCE MANAGEMENT</span>
+                    <h1 data-en="Finance Accounts" data-ta="நிதி கணக்குகள்">Finance Accounts</h1>
+                    <p data-en="Create and manage customer finance accounts."
+                       data-ta="வாடிக்கையாளர்களின் நிதிக் கணக்குகளை உருவாக்கி நிர்வகிக்கவும்.">
+                        Create and manage customer finance accounts.
+                    </p>
+                </div>
             </div>
 
-            <div class="form-group">
-                <label for="customer-email"
-                    data-en="Email Address"
-                    data-ta="மின்னஞ்சல் முகவரி">
-                    Email Address
-                </label>
+            <div class="panel">
+                <h3 data-en="+ Create New Finance Account" data-ta="+ புதிய நிதிக் கணக்கை உருவாக்கவும்">
+                    + Create New Finance Account
+                </h3>
 
-                <input
-                    type="email"
-                    id="customer-email"
-                    placeholder="Enter email address"
-                    data-en="Enter email address"
-                    data-ta="மின்னஞ்சல் முகவரியை உள்ளிடவும்">
+                <form id="finance-form" onsubmit="submitFinanceAccount(event)">
+
+                    <div class="form-group">
+                        <label for="finance-customer" data-en="Select Customer" data-ta="வாடிக்கையாளரைத் தேர்ந்தெடுக்கவும்">Select Customer</label>
+                        <select id="finance-customer" required>
+                            <option value="" data-en="Choose a customer" data-ta="வாடிக்கையாளரைத் தேர்ந்தெடுக்கவும்">Choose a customer</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="principal-amount" data-en="Principal Amount (₹)" data-ta="அசல் தொகை (₹)">Principal Amount (₹)</label>
+                        <input type="number" id="principal-amount"
+                            placeholder="Enter principal amount"
+                            data-en="Enter principal amount" data-ta="அசல் தொகையை உள்ளிடவும்"
+                            min="0.01" step="0.01" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="interest-rate" data-en="Annual Interest Rate (%)" data-ta="ஆண்டு வட்டி விகிதம் (%)">Annual Interest Rate (%)</label>
+                        <input type="number" id="interest-rate"
+                            placeholder="Enter interest rate"
+                            data-en="Enter interest rate" data-ta="வட்டி விகிதத்தை உள்ளிடவும்"
+                            min="0" step="0.01" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="payment-frequency" data-en="Payment Frequency" data-ta="கட்டண இடைவெளி">Payment Frequency</label>
+                        <select id="payment-frequency" required>
+                            <option value="" data-en="Select frequency" data-ta="இடைவெளியைத் தேர்ந்தெடுக்கவும்">Select frequency</option>
+                            <option value="Monthly" data-en="Monthly" data-ta="மாதந்தோறும்">Monthly</option>
+                            <option value="Weekly" data-en="Weekly" data-ta="வாரந்தோறும்">Weekly</option>
+                            <option value="Daily" data-en="Daily" data-ta="தினமும்">Daily</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="agreement-date" data-en="Agreement Date" data-ta="ஒப்பந்த தேதி">Agreement Date</label>
+                        <input type="date" id="agreement-date" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="due-date" data-en="Due Date" data-ta="செலுத்த வேண்டிய தேதி">Due Date</label>
+                        <input type="date" id="due-date" required>
+                    </div>
+
+                    <button type="submit" class="primary-btn"
+                        data-en="Create Finance Account" data-ta="நிதிக் கணக்கை உருவாக்கவும்">
+                        Create Finance Account
+                    </button>
+
+                    <p id="finance-message"></p>
+                </form>
             </div>
 
-            <div class="form-group">
-                <label for="customer-address"
-                    data-en="Address"
-                    data-ta="முகவரி">
-                    Address
-                </label>
-
-                <textarea
-                    id="customer-address"
-                    placeholder="Enter customer address"
-                    data-en="Enter customer address"
-                    data-ta="வாடிக்கையாளர் முகவரியை உள்ளிடவும்"
-                    rows="3"></textarea>
+            <div class="panel">
+                <h3 data-en="Finance Account Directory" data-ta="நிதிக் கணக்குப் பட்டியல்">Finance Account Directory</h3>
+                <div id="finance-content">Finance accounts will appear here.</div>
             </div>
 
-            <button type="submit" class="primary-btn"
-                data-en="Register Customer"
-                data-ta="வாடிக்கையாளரைப் பதிவு செய்யவும்">
-                Register Customer
-            </button>
+        </section>
 
-            <p id="customer-message"></p>
+        <!-- PAYMENTS SECTION -->
+        <section class="page-section" id="payments">
 
-        </form>
-    </div>
-
-    <!-- CUSTOMER DIRECTORY -->
-    <div class="panel">
-        <h3
-            data-en="Customer Directory"
-            data-ta="வாடிக்கையாளர் பட்டியல்">
-            Customer Directory
-        </h3>
-
-        <div class="search-box">
-            <input
-                type="text"
-                id="customer-search"
-                placeholder="Search by customer name or phone number..."
-                data-en="Search by customer name or phone number..."
-                data-ta="வாடிக்கையாளர் பெயர் அல்லது தொலைபேசி எண்ணைத் தேடவும்..."
-                oninput="searchCustomers()">
-        </div>
-
-        <div id="customer-content">
-            Customer information will appear here.
-        </div>
-    </div>
-
-</section>
-
-
-<!-- FINANCE ACCOUNTS SECTION -->
-<section class="page-section" id="finance">
-
-    <!-- PAGE HEADER -->
-    <div class="welcome-section">
-        <div>
-            <span class="eyebrow"
-                data-en="FINANCE MANAGEMENT"
-                data-ta="நிதி மேலாண்மை">
-                FINANCE MANAGEMENT
-            </span>
-
-            <h1
-                data-en="Finance Accounts"
-                data-ta="நிதி கணக்குகள்">
-                Finance Accounts
-            </h1>
-
-            <p
-                data-en="Create and manage customer finance accounts."
-                data-ta="வாடிக்கையாளர்களின் நிதிக் கணக்குகளை உருவாக்கி நிர்வகிக்கவும்.">
-                Create and manage customer finance accounts.
-            </p>
-        </div>
-    </div>
-
-    <!-- CREATE FINANCE ACCOUNT -->
-    <div class="panel">
-        <h3
-            data-en="+ Create New Finance Account"
-            data-ta="+ புதிய நிதிக் கணக்கை உருவாக்கவும்">
-            + Create New Finance Account
-        </h3>
-
-        <form id="finance-form" onsubmit="submitFinanceAccount(event)">
-
-            <div class="form-group">
-                <label for="finance-customer"
-                    data-en="Select Customer"
-                    data-ta="வாடிக்கையாளரைத் தேர்ந்தெடுக்கவும்">
-                    Select Customer
-                </label>
-
-                <select id="finance-customer" required>
-                    <option value=""
-                        data-en="Choose a customer"
-                        data-ta="வாடிக்கையாளரைத் தேர்ந்தெடுக்கவும்">
-                        Choose a customer
-                    </option>
-                </select>
+            <div class="welcome-section">
+                <div>
+                    <span class="eyebrow" data-en="PAYMENT MANAGEMENT" data-ta="கட்டண மேலாண்மை">PAYMENT MANAGEMENT</span>
+                    <h1 data-en="Payments" data-ta="பணம் செலுத்துதல்">Payments</h1>
+                    <p data-en="Track customer payments and receipts."
+                       data-ta="வாடிக்கையாளர் பணம் செலுத்துதல் மற்றும் ரசீதுகளைக் கண்காணிக்கவும்.">
+                        Track customer payments and receipts.
+                    </p>
+                </div>
             </div>
 
-            <div class="form-group">
-                <label for="principal-amount"
-                    data-en="Principal Amount (₹)"
-                    data-ta="அசல் தொகை (₹)">
-                    Principal Amount (₹)
-                </label>
+            <div class="panel">
+                <h3 data-en="+ Record New Payment" data-ta="+ புதிய கட்டணத்தைப் பதிவு செய்யவும்">+ Record New Payment</h3>
 
-                <input
-                    type="number"
-                    id="principal-amount"
-                    placeholder="Enter principal amount"
-                    data-en="Enter principal amount"
-                    data-ta="அசல் தொகையை உள்ளிடவும்"
-                    min="0.01"
-                    step="0.01"
-                    required>
+                <form id="payment-form" onsubmit="submitPayment(event); return false;">
+
+                    <div class="form-group">
+                        <label for="payment-account" data-en="Select Finance Account" data-ta="நிதிக் கணக்கைத் தேர்ந்தெடுக்கவும்">Select Finance Account</label>
+                        <select id="payment-account" required>
+                            <option value="" data-en="Choose a finance account" data-ta="நிதிக் கணக்கைத் தேர்ந்தெடுக்கவும்">Choose a finance account</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="payment-amount" data-en="Payment Amount (₹)" data-ta="செலுத்தும் தொகை (₹)">Payment Amount (₹)</label>
+                        <input type="number" id="payment-amount"
+                            placeholder="Enter payment amount"
+                            data-en="Enter payment amount" data-ta="செலுத்தும் தொகையை உள்ளிடவும்"
+                            min="0.01" step="0.01" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="payment-date" data-en="Payment Date" data-ta="செலுத்திய தேதி">Payment Date</label>
+                        <input type="date" id="payment-date" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="payment-method" data-en="Payment Method" data-ta="செலுத்தும் முறை">Payment Method</label>
+                        <select id="payment-method" required>
+                            <option value="" data-en="Select payment method" data-ta="செலுத்தும் முறையைத் தேர்ந்தெடுக்கவும்">Select payment method</option>
+                            <option value="Cash" data-en="Cash" data-ta="ரொக்கம்">Cash</option>
+                            <option value="UPI" data-en="UPI" data-ta="UPI">UPI</option>
+                            <option value="Bank Transfer" data-en="Bank Transfer" data-ta="வங்கி பரிமாற்றம்">Bank Transfer</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="payment-reference" data-en="Reference Number" data-ta="பரிவர்த்தனை குறிப்பு எண்">Reference Number</label>
+                        <input type="text" id="payment-reference"
+                            placeholder="Enter transaction reference (optional)"
+                            data-en="Enter transaction reference (optional)"
+                            data-ta="பரிவர்த்தனை குறிப்பு எண்ணை உள்ளிடவும் (விருப்பமானது)">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="payment-notes" data-en="Notes" data-ta="குறிப்புகள்">Notes</label>
+                        <textarea id="payment-notes"
+                            placeholder="Enter payment notes (optional)"
+                            data-en="Enter payment notes (optional)"
+                            data-ta="கட்டணக் குறிப்புகளை உள்ளிடவும் (விருப்பமானது)"
+                            rows="3"></textarea>
+                    </div>
+
+                    <button type="submit" class="primary-btn"
+                        data-en="Record Payment" data-ta="கட்டணத்தைப் பதிவு செய்யவும்">
+                        Record Payment
+                    </button>
+
+                    <p id="payment-message"></p>
+                </form>
             </div>
 
-            <div class="form-group">
-                <label for="interest-rate"
-                    data-en="Annual Interest Rate (%)"
-                    data-ta="ஆண்டு வட்டி விகிதம் (%)">
-                    Annual Interest Rate (%)
-                </label>
-
-                <input
-                    type="number"
-                    id="interest-rate"
-                    placeholder="Enter interest rate"
-                    data-en="Enter interest rate"
-                    data-ta="வட்டி விகிதத்தை உள்ளிடவும்"
-                    min="0"
-                    step="0.01"
-                    required>
+            <div class="panel">
+                <h3 data-en="Payment History" data-ta="கட்டண வரலாறு">Payment History</h3>
+                <div id="payment-content">Payment information will appear here.</div>
             </div>
 
-            <div class="form-group">
-                <label for="payment-frequency"
-                    data-en="Payment Frequency"
-                    data-ta="கட்டண இடைவெளி">
-                    Payment Frequency
-                </label>
+        </section>
 
-                <select id="payment-frequency" required>
-                    <option value=""
-                        data-en="Select frequency"
-                        data-ta="இடைவெளியைத் தேர்ந்தெடுக்கவும்">
-                        Select frequency
-                    </option>
+        <!-- EXTENSIONS SECTION -->
+        <section class="page-section" id="extensions">
 
-                    <option value="Monthly"
-                        data-en="Monthly"
-                        data-ta="மாதந்தோறும்">
-                        Monthly
-                    </option>
-
-                    <option value="Weekly"
-                        data-en="Weekly"
-                        data-ta="வாரந்தோறும்">
-                        Weekly
-                    </option>
-
-                    <option value="Daily"
-                        data-en="Daily"
-                        data-ta="தினமும்">
-                        Daily
-                    </option>
-                </select>
+            <div class="welcome-section">
+                <div>
+                    <span class="eyebrow" data-en="REQUEST MANAGEMENT" data-ta="கோரிக்கை மேலாண்மை">REQUEST MANAGEMENT</span>
+                    <h1 data-en="Extension Requests" data-ta="கால நீட்டிப்பு கோரிக்கைகள்">Extension Requests</h1>
+                    <p data-en="Review customer due-date extension requests."
+                       data-ta="வாடிக்கையாளர்களின் கட்டணக் கால நீட்டிப்பு கோரிக்கைகளைப் பரிசீலிக்கவும்.">
+                        Review customer due-date extension requests.
+                    </p>
+                </div>
             </div>
 
-            <div class="form-group">
-                <label for="agreement-date"
-                    data-en="Agreement Date"
-                    data-ta="ஒப்பந்த தேதி">
-                    Agreement Date
-                </label>
-
-                <input
-                    type="date"
-                    id="agreement-date"
-                    required>
+            <div class="panel">
+                <h3 data-en="Extension Requests" data-ta="கால நீட்டிப்பு கோரிக்கைகள்">Extension Requests</h3>
+                <div id="extension-content">Extension information will appear here.</div>
             </div>
 
-            <div class="form-group">
-                <label for="due-date"
-                    data-en="Due Date"
-                    data-ta="செலுத்த வேண்டிய தேதி">
-                    Due Date
-                </label>
+        </section>
 
-                <input
-                    type="date"
-                    id="due-date"
-                    required>
+        <!-- REMINDERS SECTION -->
+        <section class="page-section" id="reminders">
+
+            <div class="welcome-section">
+                <div>
+                    <span class="eyebrow" data-en="NOTIFICATION CENTRE" data-ta="அறிவிப்பு மையம்">NOTIFICATION CENTRE</span>
+                    <h1 data-en="Reminders" data-ta="நினைவூட்டல்கள்">Reminders</h1>
+                    <p data-en="Monitor upcoming and overdue payment reminders."
+                       data-ta="வரவிருக்கும் மற்றும் காலாவதியான கட்டண நினைவூட்டல்களைக் கண்காணிக்கவும்.">
+                        Monitor upcoming and overdue payment reminders.
+                    </p>
+                </div>
             </div>
 
-            <button type="submit"
-                class="primary-btn"
-                data-en="Create Finance Account"
-                data-ta="நிதிக் கணக்கை உருவாக்கவும்">
-                Create Finance Account
-            </button>
-
-            <p id="finance-message"></p>
-
-        </form>
-    </div>
-
-    <!-- FINANCE ACCOUNT DIRECTORY -->
-    <div class="panel">
-        <h3
-            data-en="Finance Account Directory"
-            data-ta="நிதிக் கணக்குப் பட்டியல்">
-            Finance Account Directory
-        </h3>
-
-        <div id="finance-content">
-            Finance accounts will appear here.
-        </div>
-    </div>
-
-</section>
-
-        
-
-<!-- PAYMENTS SECTION -->
-<section class="page-section" id="payments">
-
-    <div class="welcome-section">
-        <div>
-            <span class="eyebrow"
-                data-en="PAYMENT MANAGEMENT"
-                data-ta="கட்டண மேலாண்மை">
-                PAYMENT MANAGEMENT
-            </span>
-
-            <h1
-                data-en="Payments"
-                data-ta="பணம் செலுத்துதல்">
-                Payments
-            </h1>
-
-            <p
-                data-en="Track customer payments and receipts."
-                data-ta="வாடிக்கையாளர் பணம் செலுத்துதல் மற்றும் ரசீதுகளைக் கண்காணிக்கவும்.">
-                Track customer payments and receipts.
-            </p>
-        </div>
-    </div>
-
-    <!-- RECORD NEW PAYMENT -->
-    <div class="panel">
-        <h3
-            data-en="+ Record New Payment"
-            data-ta="+ புதிய கட்டணத்தைப் பதிவு செய்யவும்">
-            + Record New Payment
-        </h3>
-
-        <form id="payment-form"
-              onsubmit="submitPayment(event); return false;">
-
-            <div class="form-group">
-                <label for="payment-account"
-                    data-en="Select Finance Account"
-                    data-ta="நிதிக் கணக்கைத் தேர்ந்தெடுக்கவும்">
-                    Select Finance Account
-                </label>
-
-                <select id="payment-account" required>
-                    <option value=""
-                        data-en="Choose a finance account"
-                        data-ta="நிதிக் கணக்கைத் தேர்ந்தெடுக்கவும்">
-                        Choose a finance account
-                    </option>
-                </select>
+            <div class="panel">
+                <h3 data-en="Reminder Management" data-ta="நினைவூட்டல் மேலாண்மை">Reminder Management</h3>
+                <div id="reminder-content">Reminder information will appear here.</div>
             </div>
 
-            <div class="form-group">
-                <label for="payment-amount"
-                    data-en="Payment Amount (₹)"
-                    data-ta="செலுத்தும் தொகை (₹)">
-                    Payment Amount (₹)
-                </label>
+        </section>
 
-                <input
-                    type="number"
-                    id="payment-amount"
-                    placeholder="Enter payment amount"
-                    data-en="Enter payment amount"
-                    data-ta="செலுத்தும் தொகையை உள்ளிடவும்"
-                    min="0.01"
-                    step="0.01"
-                    required>
+        <!-- CUSTOMER PORTAL SECTION -->
+        <section class="page-section" id="portal">
+
+            <div class="welcome-section">
+                <div>
+                    <span class="eyebrow" data-en="CUSTOMER SERVICES" data-ta="வாடிக்கையாளர் சேவைகள்">CUSTOMER SERVICES</span>
+                    <h1 data-en="Customer Portal" data-ta="வாடிக்கையாளர் பகுதி">Customer Portal</h1>
+                    <p data-en="View an individual customer's finance information."
+                       data-ta="தனிப்பட்ட வாடிக்கையாளரின் நிதித் தகவல்களைப் பார்க்கவும்.">
+                        View an individual customer's finance information.
+                    </p>
+                </div>
             </div>
 
-            <div class="form-group">
-                <label for="payment-date"
-                    data-en="Payment Date"
-                    data-ta="செலுத்திய தேதி">
-                    Payment Date
-                </label>
+            <div class="panel">
+                <h3 data-en="Customer Account Lookup" data-ta="வாடிக்கையாளர் கணக்குத் தேடல்">
+                    Customer Account Lookup
+                </h3>
 
-                <input
-                    type="date"
-                    id="payment-date"
-                    required>
+                <div class="portal-search">
+                    <input type="number" id="portal-customer-id"
+                        placeholder="Enter Customer ID"
+                        data-en="Enter Customer ID"
+                        data-ta="வாடிக்கையாளர் எண்ணை உள்ளிடவும்">
+
+                    <button type="button" class="primary-btn"
+                        onclick="loadCustomerPortal()"
+                        data-en="View Account" data-ta="கணக்கைப் பார்க்கவும்">
+                        View Account
+                    </button>
+                </div>
+
+                <div id="portal-content"></div>
             </div>
 
-            <div class="form-group">
-                <label for="payment-method"
-                    data-en="Payment Method"
-                    data-ta="செலுத்தும் முறை">
-                    Payment Method
-                </label>
+        </section>
 
-                <select id="payment-method" required>
-                    <option value=""
-                        data-en="Select payment method"
-                        data-ta="செலுத்தும் முறையைத் தேர்ந்தெடுக்கவும்">
-                        Select payment method
-                    </option>
+        <!-- REPORTS & ANALYTICS SECTION -->
+        <section class="page-section" id="reports">
 
-                    <option value="Cash"
-                        data-en="Cash"
-                        data-ta="ரொக்கம்">
-                        Cash
-                    </option>
+            <div class="welcome-section">
+                <div>
+                    <span class="eyebrow"
+                        data-en="BUSINESS INSIGHTS"
+                        data-ta="வணிகத் தகவல்கள்">
+                        BUSINESS INSIGHTS
+                    </span>
 
-                    <option value="UPI"
-                        data-en="UPI"
-                        data-ta="UPI">
-                        UPI
-                    </option>
+                    <h1 data-en="Reports & Analytics"
+                        data-ta="அறிக்கைகள் மற்றும் பகுப்பாய்வு">
+                        Reports & Analytics
+                    </h1>
 
-                    <option value="Bank Transfer"
-                        data-en="Bank Transfer"
-                        data-ta="வங்கி பரிமாற்றம்">
-                        Bank Transfer
-                    </option>
-                </select>
+                    <p data-en="Generate and download professional financial reports."
+                       data-ta="தொழில்முறை நிதி அறிக்கைகளை உருவாக்கி பதிவிறக்கவும்.">
+                        Generate and download professional financial reports.
+                    </p>
+                </div>
             </div>
 
-            <div class="form-group">
-                <label for="payment-reference"
-                    data-en="Reference Number"
-                    data-ta="பரிவர்த்தனை குறிப்பு எண்">
-                    Reference Number
-                </label>
+            <div class="reports-grid">
 
-                <input
-                    type="text"
-                    id="payment-reference"
-                    placeholder="Enter transaction reference (optional)"
-                    data-en="Enter transaction reference (optional)"
-                    data-ta="பரிவர்த்தனை குறிப்பு எண்ணை உள்ளிடவும் (விருப்பமானது)">
+                <!-- FINANCIAL SUMMARY -->
+                <div class="panel report-card">
+                    <div>
+                        <div class="stat-icon blue">▤</div>
+
+                        <h3 data-en="Financial Summary Report"
+                            data-ta="நிதி சுருக்க அறிக்கை">
+                            Financial Summary Report
+                        </h3>
+
+                        <p data-en="View the overall financial position of FinTrack."
+                           data-ta="FinTrack நிறுவனத்தின் ஒட்டுமொத்த நிதி நிலையைப் பார்க்கவும்.">
+                            View the overall financial position of FinTrack.
+                        </p>
+                    </div>
+
+                    <button class="primary-btn" onclick="downloadReport('summary')"
+                        data-en="Download Summary PDF"
+                        data-ta="சுருக்க அறிக்கை PDF பதிவிறக்கம்">
+                        ↓ Download Summary PDF
+                    </button>
+                </div>
+
+                <!-- PAYMENT HISTORY -->
+                <div class="panel report-card">
+                    <div>
+                        <div class="stat-icon green">₹</div>
+
+                        <h3 data-en="Payment History Report"
+                            data-ta="கட்டண வரலாற்று அறிக்கை">
+                            Payment History Report
+                        </h3>
+
+                        <p data-en="Download complete customer payment collection history."
+                           data-ta="முழுமையான வாடிக்கையாளர் கட்டண வரலாற்றைப் பதிவிறக்கவும்.">
+                            Download complete customer payment collection history.
+                        </p>
+                    </div>
+
+                    <button class="primary-btn" onclick="downloadReport('payments')"
+                        data-en="Download Payment PDF"
+                        data-ta="கட்டண PDF பதிவிறக்கம்">
+                        ↓ Download Payment PDF
+                    </button>
+                </div>
+
+                <!-- OVERDUE REPORT -->
+                <div class="panel report-card">
+                    <div>
+                        <div class="stat-icon orange">◷</div>
+
+                        <h3 data-en="Overdue Accounts Report"
+                            data-ta="காலாவதியான கணக்குகளின் அறிக்கை">
+                            Overdue Accounts Report
+                        </h3>
+
+                        <p data-en="Review outstanding overdue finance accounts."
+                           data-ta="காலாவதியான நிலுவை நிதிக் கணக்குகளைப் பார்க்கவும்.">
+                            Review outstanding overdue finance accounts.
+                        </p>
+                    </div>
+
+                    <button class="primary-btn" onclick="downloadReport('overdue')"
+                        data-en="Download Overdue PDF"
+                        data-ta="காலாவதி PDF பதிவிறக்கம்">
+                        ↓ Download Overdue PDF
+                    </button>
+                </div>
+
+                <!-- CUSTOMER REPORT -->
+                <div class="panel report-card">
+                    <div>
+                        <div class="stat-icon purple">♙</div>
+
+                        <h3 data-en="Customer-wise Financial Report"
+                            data-ta="வாடிக்கையாளர் வாரியான நிதி அறிக்கை">
+                            Customer-wise Financial Report
+                        </h3>
+
+                        <p data-en="Enter a customer ID to download their individual financial report."
+                           data-ta="தனிப்பட்ட நிதி அறிக்கையைப் பதிவிறக்க வாடிக்கையாளர் எண்ணை உள்ளிடவும்.">
+                            Enter a customer ID to download their individual financial report.
+                        </p>
+
+                        <div class="form-group">
+                            <label for="report-customer-id"
+                                data-en="Customer ID"
+                                data-ta="வாடிக்கையாளர் எண்">
+                                Customer ID
+                            </label>
+
+                            <input type="number"
+                                id="report-customer-id"
+                                min="1"
+                                placeholder="Enter Customer ID"
+                                data-en="Enter Customer ID"
+                                data-ta="வாடிக்கையாளர் எண்ணை உள்ளிடவும்">
+                        </div>
+                    </div>
+
+                    <button class="primary-btn" onclick="downloadCustomerReport()"
+                        data-en="Download Customer PDF"
+                        data-ta="வாடிக்கையாளர் PDF பதிவிறக்கம்">
+                        ↓ Download Customer PDF
+                    </button>
+                </div>
+
             </div>
 
-            <div class="form-group">
-                <label for="payment-notes"
-                    data-en="Notes"
-                    data-ta="குறிப்புகள்">
-                    Notes
-                </label>
+            <p id="report-message"></p>
 
-                <textarea
-                    id="payment-notes"
-                    placeholder="Enter payment notes (optional)"
-                    data-en="Enter payment notes (optional)"
-                    data-ta="கட்டணக் குறிப்புகளை உள்ளிடவும் (விருப்பமானது)"
-                    rows="3"></textarea>
-            </div>
-
-            <button type="submit"
-                class="primary-btn"
-                data-en="Record Payment"
-                data-ta="கட்டணத்தைப் பதிவு செய்யவும்">
-                Record Payment
-            </button>
-
-            <p id="payment-message"></p>
-
-        </form>
-    </div>
-
-    <!-- PAYMENT HISTORY -->
-    <div class="panel">
-        <h3
-            data-en="Payment History"
-            data-ta="கட்டண வரலாறு">
-            Payment History
-        </h3>
-
-        <div id="payment-content">
-            Payment information will appear here.
-        </div>
-    </div>
-
-</section>
-
-
-        
-<!-- EXTENSIONS SECTION -->
-<section class="page-section" id="extensions">
-
-    <div class="welcome-section">
-        <div>
-            <span class="eyebrow"
-                data-en="REQUEST MANAGEMENT"
-                data-ta="கோரிக்கை மேலாண்மை">
-                REQUEST MANAGEMENT
-            </span>
-
-            <h1
-                data-en="Extension Requests"
-                data-ta="கால நீட்டிப்பு கோரிக்கைகள்">
-                Extension Requests
-            </h1>
-
-            <p
-                data-en="Review customer due-date extension requests."
-                data-ta="வாடிக்கையாளர்களின் கட்டணக் கால நீட்டிப்பு கோரிக்கைகளைப் பரிசீலிக்கவும்.">
-                Review customer due-date extension requests.
-            </p>
-        </div>
-    </div>
-
-    <div class="panel">
-        <h3
-            data-en="Extension Requests"
-            data-ta="கால நீட்டிப்பு கோரிக்கைகள்">
-            Extension Requests
-        </h3>
-
-        <div id="extension-content">
-            Extension information will appear here.
-        </div>
-    </div>
-
-</section>
-
-
-        
-<!-- REMINDERS SECTION -->
-<section class="page-section" id="reminders">
-
-    <div class="welcome-section">
-        <div>
-            <span class="eyebrow"
-                data-en="NOTIFICATION CENTRE"
-                data-ta="அறிவிப்பு மையம்">
-                NOTIFICATION CENTRE
-            </span>
-
-            <h1
-                data-en="Reminders"
-                data-ta="நினைவூட்டல்கள்">
-                Reminders
-            </h1>
-
-            <p
-                data-en="Monitor upcoming and overdue payment reminders."
-                data-ta="வரவிருக்கும் மற்றும் காலாவதியான கட்டண நினைவூட்டல்களைக் கண்காணிக்கவும்.">
-                Monitor upcoming and overdue payment reminders.
-            </p>
-        </div>
-    </div>
-
-    <div class="panel">
-        <h3
-            data-en="Reminder Management"
-            data-ta="நினைவூட்டல் மேலாண்மை">
-            Reminder Management
-        </h3>
-
-        <div id="reminder-content">
-            Reminder information will appear here.
-        </div>
-    </div>
-
-</section>
-
-
-        
-<!-- CUSTOMER PORTAL SECTION -->
-<section class="page-section" id="portal">
-
-    <div class="welcome-section">
-        <div>
-            <span class="eyebrow"
-                data-en="CUSTOMER SERVICES"
-                data-ta="வாடிக்கையாளர் சேவைகள்">
-                CUSTOMER SERVICES
-            </span>
-
-            <h1
-                data-en="Customer Portal"
-                data-ta="வாடிக்கையாளர் பகுதி">
-                Customer Portal
-            </h1>
-
-            <p
-                data-en="View an individual customer's finance information."
-                data-ta="தனிப்பட்ட வாடிக்கையாளரின் நிதித் தகவல்களைப் பார்க்கவும்.">
-                View an individual customer's finance information.
-            </p>
-        </div>
-    </div>
-
-    <div class="panel">
-
-        <h3
-            data-en="Customer Account Lookup"
-            data-ta="வாடிக்கையாளர் கணக்குத் தேடல்">
-            Customer Account Lookup
-        </h3>
-
-        <div class="portal-search">
-
-            <input
-                type="number"
-                id="portal-customer-id"
-                placeholder="Enter Customer ID"
-                data-en="Enter Customer ID"
-                data-ta="வாடிக்கையாளர் எண்ணை உள்ளிடவும்">
-
-            <button
-                type="button"
-                class="primary-btn"
-                onclick="loadCustomerPortal()"
-                data-en="View Account"
-                data-ta="கணக்கைப் பார்க்கவும்">
-                View Account
-            </button>
-
-        </div>
-
-        <div id="portal-content"></div>
-
-    </div>
-
-</section>
+        </section>
 
     </main>
 
