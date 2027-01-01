@@ -138,3 +138,28 @@ class Reminder(Base):
     reminder_date = Column(DateTime, default=datetime.now, nullable=False)
     status = Column(String(20), default="Pending", nullable=False)
     is_sent = Column(Boolean, default=False, nullable=False)
+
+# Employee Management Model
+
+class Employee(Base):
+    __tablename__ = "employees"
+
+    id = Column(Integer, primary_key=True, index=True)
+
+    name = Column(String(100), nullable=False)
+
+    phone = Column(String(15), unique=True, nullable=False)
+
+    email = Column(String(100), unique=True, nullable=True)
+
+    designation = Column(String(100), nullable=False)
+
+    department = Column(String(100), nullable=True)
+
+    joining_date = Column(Date, nullable=False)
+
+    status = Column(
+        String(20),
+        default="Active",
+        nullable=False
+    )

@@ -53,6 +53,11 @@
                 <span>◷</span> Reminders
             </a>
 
+           <a href="#" class="nav-link" data-section="employees">
+    <span>♙</span>
+    <span data-en="Employees" data-ta="பணியாளர்கள்">Employees</span>
+</a>
+
             <!-- REPORTS NAVIGATION -->
             <a href="#" class="nav-link" data-section="reports">
                 <span>▧</span>
@@ -426,6 +431,7 @@
                 </form>
             </div>
 
+
             <div class="panel">
                 <h3 data-en="Customer Directory" data-ta="வாடிக்கையாளர் பட்டியல்">Customer Directory</h3>
 
@@ -523,6 +529,208 @@
             </div>
 
         </section>
+
+<!-- EMPLOYEE MANAGEMENT SECTION -->
+<section class="page-section" id="employees">
+
+    <div class="welcome-section">
+        <div>
+            <span class="eyebrow"
+                  data-en="EMPLOYEE MANAGEMENT"
+                  data-ta="பணியாளர் மேலாண்மை">
+                EMPLOYEE MANAGEMENT
+            </span>
+
+            <h1 data-en="Employees" data-ta="பணியாளர்கள்">
+                Employees
+            </h1>
+
+            <p data-en="Register and manage your company employees."
+               data-ta="நிறுவன ஊழியர்களைப் பதிவு செய்து நிர்வகிக்கவும்.">
+                Register and manage your company employees.
+            </p>
+        </div>
+    </div>
+
+<!-- EMPLOYEE STATISTICS -->
+<div class="employee-stats-grid">
+
+    <div class="employee-stat-card">
+        <div class="employee-stat-icon">♙</div>
+        <div>
+            <p data-en="Total Employees"
+               data-ta="மொத்த பணியாளர்கள்">
+                Total Employees
+            </p>
+            <h2 id="total-employees">0</h2>
+        </div>
+    </div>
+
+    <div class="employee-stat-card">
+        <div class="employee-stat-icon active-icon">✓</div>
+        <div>
+            <p data-en="Active Employees"
+               data-ta="செயலில் உள்ள பணியாளர்கள்">
+                Active Employees
+            </p>
+            <h2 id="active-employees">0</h2>
+        </div>
+    </div>
+
+    <div class="employee-stat-card">
+        <div class="employee-stat-icon inactive-icon">Ⅱ</div>
+        <div>
+            <p data-en="Inactive Employees"
+               data-ta="செயலற்ற பணியாளர்கள்">
+                Inactive Employees
+            </p>
+            <h2 id="inactive-employees">0</h2>
+        </div>
+    </div>
+
+</div>
+
+    <!-- EMPLOYEE REGISTRATION FORM -->
+<div class="panel">
+
+    <h3 data-en="+ Register New Employee"
+        data-ta="+ புதிய பணியாளரைப் பதிவு செய்யவும்">
+        + Register New Employee
+    </h3>
+
+    <form id="employee-form" onsubmit="submitEmployee(event)">
+
+        <div class="form-group">
+            <label for="employee-name"
+                   data-en="Employee Name"
+                   data-ta="பணியாளர் பெயர்">
+                Employee Name
+            </label>
+
+            <input type="text" id="employee-name"
+                   placeholder="Enter employee name"
+                   data-en-placeholder="Enter employee name"
+                   data-ta-placeholder="பணியாளர் பெயரை உள்ளிடவும்"
+                   required>
+        </div>
+
+        <div class="form-group">
+            <label for="employee-phone"
+                   data-en="Phone Number"
+                   data-ta="தொலைபேசி எண்">
+                Phone Number
+            </label>
+
+            <input type="tel" id="employee-phone"
+                   placeholder="Enter phone number"
+                   data-en-placeholder="Enter phone number"
+                   data-ta-placeholder="தொலைபேசி எண்ணை உள்ளிடவும்"
+                   maxlength="15" required>
+        </div>
+
+        <div class="form-group">
+            <label for="employee-email"
+                   data-en="Email Address"
+                   data-ta="மின்னஞ்சல் முகவரி">
+                Email Address
+            </label>
+
+            <input type="email" id="employee-email"
+                   placeholder="Enter email address"
+                   data-en-placeholder="Enter email address"
+                   data-ta-placeholder="மின்னஞ்சல் முகவரியை உள்ளிடவும்">
+        </div>
+
+        <div class="form-group">
+            <label for="employee-designation"
+                   data-en="Designation"
+                   data-ta="பதவி">
+                Designation
+            </label>
+
+            <input type="text" id="employee-designation"
+                   placeholder="e.g. Finance Manager"
+                   data-en-placeholder="e.g. Finance Manager"
+                   data-ta-placeholder="எ.கா. நிதி மேலாளர்"
+                   required>
+        </div>
+
+        <div class="form-group">
+            <label for="employee-department"
+                   data-en="Department"
+                   data-ta="துறை">
+                Department
+            </label>
+
+            <input type="text" id="employee-department"
+                   placeholder="e.g. Finance"
+                   data-en-placeholder="e.g. Finance"
+                   data-ta-placeholder="எ.கா. நிதித்துறை">
+        </div>
+
+        <div class="form-group">
+            <label for="employee-joining-date"
+                   data-en="Joining Date"
+                   data-ta="பணியில் சேர்ந்த தேதி">
+                Joining Date
+            </label>
+
+            <input type="date" id="employee-joining-date" required>
+        </div>
+
+        <div class="form-group">
+            <label for="employee-status"
+                   data-en="Status"
+                   data-ta="நிலை">
+                Status
+            </label>
+
+            <select id="employee-status" required>
+                <option value="Active"
+                        data-en="Active"
+                        data-ta="செயலில் உள்ளது">
+                    Active
+                </option>
+
+                <option value="Inactive"
+                        data-en="Inactive"
+                        data-ta="செயலற்றது">
+                    Inactive
+                </option>
+            </select>
+        </div>
+
+        <button type="submit" class="primary-btn"
+                data-en="Register Employee"
+                data-ta="பணியாளரைப் பதிவு செய்யவும்">
+            Register Employee
+        </button>
+
+        <p id="employee-message"></p>
+
+    </form>
+</div>
+    <!-- EMPLOYEE DIRECTORY -->
+    <div class="panel">
+
+        <h3 data-en="Employee Directory"
+    data-ta="பணியாளர் பட்டியல்">
+    Employee Directory
+</h3>
+
+        <input type="text"
+               id="employee-search"
+               placeholder="Search employees..."
+               oninput="filterEmployees()">
+
+        <div id="employee-content">
+            Employees will appear here.
+        </div>
+
+    </div>
+
+</section>
+
 
         <!-- PAYMENTS SECTION -->
         <section class="page-section" id="payments">

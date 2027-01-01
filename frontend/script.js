@@ -71,6 +71,10 @@ function showSection(sectionId) {
     if (sectionId === "reminders") {
         loadReminders();
     }
+    // Load employees
+if (sectionId === "employees") {
+    loadEmployees();
+}
 }
 
 
@@ -2986,5 +2990,332 @@ borderColor: "#FFFFFF"
 
     } catch (error) {
         console.error("Account status chart error:", error);
+    }
+}
+
+// ==========================================
+// PHASE 19 - EMPLOYEE MANAGEMENT
+// ==========================================
+
+window.employeeRecords = [];
+window.editingEmployeeId = null;
+
+
+// 1. REGISTER / UPDATE EMPLOYEE
+
+async function submitEmployee(event) {
+    event.preventDefault();
+
+    const message = document.getElementById("employee-message");
+    const isTamil = currentLanguage === "ta";
+
+    const employeeData = {
+        name: document.getElementById("employee-name").value.trim(),
+        phone: document.getElementById("employee-phone").value.trim(),
+        email: document.getElementById("employee-email").value.trim() || null,
+        designation: document.getElementById("employee-designation").value.trim(),
+        department: document.getElementById("employee-department").value.trim() || null,
+        joining_date: document.getElementById("employee-joining-date").value,
+        status: document.getElementById("employee-status").value
+    };
+
+    const employeeId = window.editingEmployeeId;
+
+    const url = employeeId
+        ? `${API_URL}/employees/${employeeId}`
+        : `${API_URL}/employees/`;
+
+    const method = employeeId ? "PUT" : "POST";
+
+    try {
+        const response = await fetch(url, {
+            method: method,
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(employeeData)
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            throw new Error(result.detail || "Employee operation failed");
+        }
+
+        message.textContent = employeeId
+            ? (isTamil ? "பணியாளர் விவரங்கள் புதுப்பிக்கப்பட்டன!" : "Employee updated successfully!")
+            : (isTamil ? "பணியாளர் வெற்றிகரமாகப் பதிவு செய்யப்பட்டார்!" : "Employee registered successfully!");
+
+        message.style.color = "green";
+
+        document.getElementById("employee-form").reset();
+
+        window.editingEmployeeId = null;
+
+        const submitButton = document.querySelector(
+            "#employee-form button[type='submit']"
+        );
+
+        submitButton.textContent = isTamil
+            ? "பணியாளரைப் பதிவு செய்யவும்"
+            : "Register Employee";
+
+        await loadEmployees();
+
+    } catch (error) {
+        message.textContent = isTamil
+            ? "பிழை: " + error.message
+            : "Error: " + error.message;
+
+        message.style.color = "red";
+
+        console.error("Employee save error:", error);
+    }
+}
+
+
+// 2. LOAD EMPLOYEES
+
+async function loadEmployees() {
+
+    const container = document.getElementById("employee-content");
+    const isTamil = currentLanguage === "ta";
+
+    container.textContent = isTamil
+        ? "பணியாளர்கள் ஏற்றப்படுகின்றனர்..."
+        : "Loading employees...";
+
+    try {
+        const response = await fetch(`${API_URL}/employees/`);
+
+        if (!response.ok) {
+            throw new Error("Unable to load employees");
+        }
+
+        window.employeeRecords = await response.json();
+
+        // Update Employee Statistics
+        const total = window.employeeRecords.length;
+
+        const active = window.employeeRecords.filter(
+            employee => employee.status === "Active"
+        ).length;
+
+        const inactive = window.employeeRecords.filter(
+            employee => employee.status === "Inactive"
+        ).length;
+
+        document.getElementById("total-employees").textContent = total;
+        document.getElementById("active-employees").textContent = active;
+        document.getElementById("inactive-employees").textContent = inactive;
+
+        // Render Employee Directory
+        renderEmployees(window.employeeRecords);
+
+    } catch (error) {
+
+        console.error("Employee loading error:", error);
+
+        container.textContent = isTamil
+            ? "பணியாளர் விவரங்களை ஏற்ற முடியவில்லை."
+            : "Unable to load employee details.";
+    }
+}
+
+// 3. DISPLAY EMPLOYEE DIRECTORY
+
+function renderEmployees(employees) {
+
+    const container = document.getElementById("employee-content");
+    const isTamil = currentLanguage === "ta";
+
+    if (!employees.length) {
+        container.textContent = isTamil
+            ? "பணியாளர்கள் எவரும் இல்லை."
+            : "No employees found.";
+        return;
+    }
+
+    container.innerHTML = `
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                       
+<th data-en="Employee ID" data-ta="பணியாளர் எண்">Employee ID</th>
+<th data-en="Name" data-ta="பெயர்">Name</th>
+<th data-en="Phone" data-ta="தொலைபேசி">Phone</th>
+<th data-en="Email" data-ta="மின்னஞ்சல்">Email</th>
+<th data-en="Designation" data-ta="பதவி">Designation</th>
+<th data-en="Department" data-ta="துறை">Department</th>
+<th data-en="Joining Date" data-ta="சேர்ந்த தேதி">Joining Date</th>
+<th data-en="Status" data-ta="நிலை">Status</th>
+<th data-en="Actions" data-ta="செயல்கள்">Actions</th>
+
+                    </tr>
+                </thead>
+
+                <tbody>
+                    ${employees.map(employee => `
+                        <tr>
+                            <td>#${employee.id}</td>
+                            <td>${escapeHTML(employee.name)}</td>
+                            <td>${escapeHTML(employee.phone)}</td>
+                            <td>${escapeHTML(employee.email || "-")}</td>
+                            <td>${escapeHTML(employee.designation)}</td>
+                            <td>${escapeHTML(employee.department || "-")}</td>
+                            <td>${escapeHTML(employee.joining_date)}</td>
+                            <td>
+    <span class="employee-status-badge ${
+        employee.status === "Active" ? "status-active" : "status-inactive"
+    }">
+       ${currentLanguage === "ta"
+    ? (employee.status === "Active" ? "செயலில்" : "செயலற்றது")
+    : escapeHTML(employee.status)}
+    </span>
+</td>
+
+                            <td>
+                                <button
+                                    type="button"
+                                    class="employee-edit-btn"
+                                    onclick="editEmployee(${employee.id})">
+                                    ${isTamil ? "திருத்து" : "Edit"}
+                                </button>
+
+                                <button
+                                    type="button"
+                                    class="employee-delete-btn"
+                                    onclick="deleteEmployee(${employee.id})">
+                                    ${isTamil ? "நீக்கு" : "Delete"}
+                                </button>
+                            </td>
+                        </tr>
+                    `).join("")}
+                </tbody>
+            </table>
+        </div>
+    `;
+}
+
+
+// 4. SEARCH EMPLOYEES
+
+function filterEmployees() {
+
+    const searchValue = document
+        .getElementById("employee-search")
+        .value.toLowerCase()
+        .trim();
+
+    const filteredEmployees = window.employeeRecords.filter(employee => {
+
+        return [
+            employee.name,
+            employee.phone,
+            employee.email,
+            employee.designation,
+            employee.department,
+            employee.status
+        ].some(value =>
+            String(value || "").toLowerCase().includes(searchValue)
+        );
+
+    });
+
+    renderEmployees(filteredEmployees);
+}
+
+
+
+// 5. EDIT EMPLOYEE
+
+function editEmployee(employeeId) {
+
+    const isTamil = currentLanguage === "ta";
+
+    const employee = window.employeeRecords.find(
+        item => item.id === employeeId
+    );
+
+    if (!employee) {
+        alert(
+            isTamil
+                ? "பணியாளர் விவரங்கள் கிடைக்கவில்லை."
+                : "Employee details not found."
+        );
+        return;
+    }
+
+    window.editingEmployeeId = employeeId;
+
+    document.getElementById("employee-name").value = employee.name;
+    document.getElementById("employee-phone").value = employee.phone;
+    document.getElementById("employee-email").value = employee.email || "";
+    document.getElementById("employee-designation").value = employee.designation;
+    document.getElementById("employee-department").value = employee.department || "";
+    document.getElementById("employee-joining-date").value = employee.joining_date;
+    document.getElementById("employee-status").value = employee.status;
+
+    const submitButton = document.querySelector(
+        "#employee-form button[type='submit']"
+    );
+
+    submitButton.textContent = isTamil
+        ? "பணியாளர் விவரங்களைப் புதுப்பிக்கவும்"
+        : "Update Employee";
+
+    document.getElementById("employee-form").scrollIntoView({
+        behavior: "smooth"
+    });
+}
+
+// 6. DELETE EMPLOYEE
+
+async function deleteEmployee(employeeId) {
+
+    const isTamil = currentLanguage === "ta";
+
+    const confirmed = confirm(
+        isTamil
+            ? "இந்தப் பணியாளரை நீக்க விரும்புகிறீர்களா?"
+            : "Are you sure you want to delete this employee?"
+    );
+
+    if (!confirmed) {
+        return;
+    }
+
+    try {
+        const response = await fetch(
+            `${API_URL}/employees/${employeeId}`,
+            {
+                method: "DELETE"
+            }
+        );
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            throw new Error(result.detail || "Unable to delete employee");
+        }
+
+        alert(
+            isTamil
+                ? "பணியாளர் நீக்கப்பட்டார்."
+                : "Employee deleted successfully."
+        );
+
+        await loadEmployees();
+
+    } catch (error) {
+
+        alert(
+            isTamil
+                ? "பிழை: " + error.message
+                : "Error: " + error.message
+        );
+
+        console.error("Employee deletion error:", error);
     }
 }

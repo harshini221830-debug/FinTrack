@@ -10,6 +10,8 @@ from routes.extensions import router as extension_router
 from routes.reminders import router as reminder_router
 from routes.dashboard import router as dashboard_router
 from routes.portal import router as portal_router
+from routes.reports import router as reports_router
+from routes.employees import router as employee_router
 
 # Create database tables
 Base.metadata.create_all(bind=engine)
@@ -39,6 +41,8 @@ app.include_router(extension_router)
 app.include_router(reminder_router)
 app.include_router(dashboard_router)
 app.include_router(portal_router)
+app.include_router(reports_router)
+app.include_router(employee_router)
 
 @app.get("/")
 def home():
