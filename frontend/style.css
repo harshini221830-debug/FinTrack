@@ -710,3 +710,66 @@ input:focus {
         grid-template-columns: 1fr;
     }
 }
+
+/* PHASE 18 - PROFESSIONAL CHART DESIGN */
+
+.charts-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+    margin-top: 28px;
+}
+
+.chart-panel {
+    min-width: 0;
+    background: #ffffff;
+    border: 1px solid #E2E8F0;
+    border-radius: 18px;
+    padding: 22px;
+    box-shadow: 0 5px 20px rgba(15, 23, 42, 0.04);
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.chart-panel:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 28px rgba(15, 23, 42, 0.08);
+}
+
+.chart-panel .panel-heading {
+    margin-bottom: 18px;
+}
+
+.chart-panel .panel-heading h3 {
+    color: #0F172A;
+    font-size: 17px;
+    font-weight: 700;
+}
+
+.chart-panel .panel-heading p {
+    color: #64748B;
+    font-size: 12px;
+}
+
+.chart-container {
+    position: relative;
+    width: 100%;
+    height: 280px;
+}
+
+/* Responsive layout */
+
+@media (max-width: 900px) {
+    .charts-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 480px) {
+    .chart-panel {
+        padding: 16px;
+    }
+
+    .chart-container {
+        height: 240px;
+    }
+}

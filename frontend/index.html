@@ -294,6 +294,55 @@
                 </div>
 
             </div>
+            <!-- PHASE 18: ADVANCED DASHBOARD CHARTS -->
+
+<div class="charts-grid">
+
+    <!-- PAYMENT OVERVIEW -->
+    <div class="panel chart-panel">
+        <div class="panel-heading">
+            <div>
+                <h3>Payment Overview</h3>
+                <p>Collected vs Pending Amount</p>
+            </div>
+        </div>
+
+        <div class="chart-container">
+            <canvas id="paymentOverviewChart"></canvas>
+        </div>
+    </div>
+
+
+    <!-- MONTHLY COLLECTIONS -->
+    <div class="panel chart-panel">
+        <div class="panel-heading">
+            <div>
+                <h3>Monthly Collections</h3>
+                <p>Monthly payment performance</p>
+            </div>
+        </div>
+
+        <div class="chart-container">
+            <canvas id="monthlyCollectionsChart"></canvas>
+        </div>
+    </div>
+
+
+    <!-- ACCOUNT STATUS -->
+    <div class="panel chart-panel">
+        <div class="panel-heading">
+            <div>
+                <h3>Account Status</h3>
+                <p>Finance account distribution</p>
+            </div>
+        </div>
+
+        <div class="chart-container">
+            <canvas id="accountStatusChart"></canvas>
+        </div>
+    </div>
+
+</div>
 
             <div class="footer">
                 <span data-en="© 2026 FinTrack. All rights reserved."
@@ -778,6 +827,10 @@
 
 </div>
 
+<!-- Chart.js Library -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<!-- FinTrack JavaScript -->
 <script src="script.js"></script>
 </body>
 </html>

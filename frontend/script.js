@@ -120,8 +120,12 @@ async function loadDashboard() {
         if (!response.ok) {
             throw new Error("Dashboard data unavailable");
         }
-
         const data = await response.json();
+
+// Load dashboard charts
+    loadPaymentOverviewChart();
+    loadMonthlyCollectionsChart();
+    loadAccountStatusChart();
 
         document.getElementById("total-customers").textContent =
             data.total_customers;
@@ -2718,3 +2722,269 @@ async function downloadCustomerReport() {
 window.downloadReport = downloadReport;
 window.downloadCustomerReport = downloadCustomerReport;
 window.loadPaymentAccounts = loadPaymentAccounts;
+// ======================================
+// PHASE 18 - ADVANCED DASHBOARD CHARTS
+// ======================================
+
+let paymentOverviewChart = null;
+let monthlyCollectionsChart = null;
+let accountStatusChart = null;
+
+
+// 1. PAYMENT OVERVIEW CHART
+async function loadPaymentOverviewChart() {
+
+    try {
+        const response = await fetch(`${API_URL}/dashboard/summary`);
+
+        if (!response.ok) {
+            throw new Error("Unable to load payment overview");
+        }
+
+        const data = await response.json();
+
+        const canvas = document.getElementById("paymentOverviewChart");
+
+        if (!canvas) return;
+
+        if (paymentOverviewChart) {
+            paymentOverviewChart.destroy();
+        }
+
+        paymentOverviewChart = new Chart(canvas, {
+            type: "doughnut",
+
+            data: {
+                labels: ["Collected", "Pending"],
+
+                datasets: [{
+                    data: [
+                        Number(data.total_payments_collected) || 0,
+                        Number(data.total_pending_balance) || 0
+                    ],
+
+                    backgroundColor: ["#0F766E", "#F59E0B"],
+                    hoverOffset: 10,
+                    borderWidth: 0
+                }]
+            },
+
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                cutout: "72%",
+
+                plugins: {
+                    legend: {
+                        position: "bottom"
+                    },
+
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                return context.label + ": " +
+                                    new Intl.NumberFormat("en-IN", {
+                                        style: "currency",
+                                        currency: "INR"
+                                    }).format(context.raw);
+                            }
+                        }
+                    }
+                }
+            }
+        });
+
+    } catch (error) {
+        console.error("Payment overview chart error:", error);
+    }
+}
+// 2. MONTHLY COLLECTIONS CHART
+async function loadMonthlyCollectionsChart() {
+
+    try {
+        const response = await fetch(`${API_URL}/payments/`);
+
+        if (!response.ok) {
+            throw new Error("Unable to load monthly collections");
+        }
+
+        const payments = await response.json();
+
+        const monthlyTotals = {};
+
+        payments.forEach(payment => {
+            const date = new Date(payment.payment_date);
+
+            if (isNaN(date.getTime())) return;
+
+            const monthKey =
+                `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}`;
+
+            monthlyTotals[monthKey] =
+                (monthlyTotals[monthKey] || 0) +
+                Number(payment.amount || 0);
+        });
+
+        const sortedMonths = Object.keys(monthlyTotals).sort();
+
+        const labels = sortedMonths.map(month => {
+            const [year, monthNumber] = month.split("-");
+            return new Date(Number(year), Number(monthNumber) - 1)
+                .toLocaleDateString("en-IN", {
+                    month: "short",
+                    year: "numeric"
+                });
+        });
+
+        const canvas =
+            document.getElementById("monthlyCollectionsChart");
+
+        if (!canvas) return;
+
+        if (monthlyCollectionsChart) {
+            monthlyCollectionsChart.destroy();
+        }
+
+        monthlyCollectionsChart = new Chart(canvas, {
+            type: "bar",
+
+            data: {
+                labels: labels,
+
+                datasets: [{
+                    label: "Monthly Collection (₹)",
+                    data: sortedMonths.map(month => monthlyTotals[month]),
+                    backgroundColor: "#2563EB",
+hoverBackgroundColor: "#1D4ED8",
+borderRadius: 10,
+borderSkipped: false
+                }]
+            },
+
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+
+                scales: {
+                    y: {
+                        beginAtZero: true
+                    }
+                },
+
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                }
+            }
+        });
+
+    } catch (error) {
+        console.error("Monthly collections chart error:", error);
+    }
+}
+
+// 3. ACCOUNT STATUS CHART
+async function loadAccountStatusChart() {
+
+    try {
+        const response = await fetch(`${API_URL}/finance/`);
+
+        if (!response.ok) {
+            throw new Error("Unable to load finance accounts");
+        }
+
+        const accounts = await response.json();
+
+        // Get the actual status of each account
+        const statuses = await Promise.all(
+            accounts.map(async (account) => {
+
+                try {
+                    const statusResponse = await fetch(
+                        `${API_URL}/finance/${account.id}/status`
+                    );
+
+                    if (!statusResponse.ok) return "Unknown";
+
+                    const statusData = await statusResponse.json();
+
+                    return statusData.payment_status ||
+                           statusData.status ||
+                           account.status ||
+                           "Unknown";
+
+                } catch (error) {
+                    return "Unknown";
+                }
+            })
+        );
+
+        // Count accounts in each status
+        const counts = {
+            "Pending": 0,
+            "Partially Paid": 0,
+            "Overdue": 0,
+            "Paid": 0,
+            "Unknown": 0
+        };
+
+        statuses.forEach(status => {
+            if (Object.prototype.hasOwnProperty.call(counts, status)) {
+                counts[status]++;
+            } else {
+                counts["Unknown"]++;
+            }
+        });
+
+        const visibleStatuses = Object.entries(counts)
+            .filter(([status, count]) => count > 0);
+
+        const canvas = document.getElementById("accountStatusChart");
+
+        if (!canvas) return;
+
+        if (accountStatusChart) {
+            accountStatusChart.destroy();
+        }
+
+        accountStatusChart = new Chart(canvas, {
+            type: "doughnut",
+
+            data: {
+                labels: visibleStatuses.map(([status]) => status),
+
+                datasets: [{
+                    data: visibleStatuses.map(([, count]) => count),
+
+                   backgroundColor: [
+    "#F59E0B",  // Pending
+    "#2563EB",  // Partially Paid
+    "#DC2626",  // Overdue
+    "#0F766E",  // Paid
+    "#94A3B8"   // Unknown
+],
+hoverOffset: 10,
+borderWidth: 2,
+borderColor: "#FFFFFF"
+
+                    
+                }]
+            },
+
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+
+                plugins: {
+                    legend: {
+                        position: "bottom"
+                    }
+                }
+            }
+        });
+
+    } catch (error) {
+        console.error("Account status chart error:", error);
+    }
+}
